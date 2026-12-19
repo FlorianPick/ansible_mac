@@ -34,7 +34,7 @@ Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`
 - `system_accent_color`: Akzentfarbe (z. B. `purple`), leer = nicht anfassen.
 - `system_wallpaper_url`: Hintergrundbild (https:// oder file://). Wird einmal nach `~/Pictures/Wallpaper` geladen
   und mit [desktoppr](https://github.com/scriptingosx/desktoppr) auf allen Bildschirmen gesetzt (ohne
-  AppleScript, also ohne Automations-Freigabe). desktoppr kommt über die Rolle `packages`.
+  AppleScript, also ohne Automations-Freigabe). Die Rolle installiert desktoppr selbst (Homebrew-Cask).
 
 Dunkelmodus und Akzentfarbe greifen in manchen Apps erst nach Ab- und Anmelden.
 
