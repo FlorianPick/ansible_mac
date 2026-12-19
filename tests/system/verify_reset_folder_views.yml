@@ -26,8 +26,7 @@
     - name: Run the reset
       ansible.builtin.include_role:
         name: florianpick0.ansible_mac.system
-        apply:
-          tags: [system_finder_reset]
+      # Kein "apply: tags": das würde jede Task der Rolle mit dem Tag versehen und echte Einstellungen schreiben.
       vars:
         system_finder_reset_folder_views: true
         system_finder_reset_folder_views_path: "{{ __test_root }}"
