@@ -25,6 +25,11 @@ in Bitwarden bestätigt werden. Die Rolle richtet den Rest ein.
 - **GitHub:** hinterlegt den GitHub-Schlüssel als Anmelde- und Signaturschlüssel, falls noch nicht da. Tag
   `ssh_github`.
 
+## Nach dem ersten Lauf
+
+`launchctl setenv` erreicht nur Programme, die danach starten. Terminal und VS Code einmal neu starten (oder
+ab- und wieder anmelden); bis dahin schlägt das Signieren in schon offenen Fenstern fehl.
+
 ## Git
 
 In der `.gitconfig`: `user.signingkey = ~/.ssh/github.pub`, `gpg.format = ssh`,

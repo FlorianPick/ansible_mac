@@ -40,7 +40,7 @@ sollen. Free-Plan: 3 Maschinenkonten, 3 Projekte, reicht.
 ## Teil A: sudo mit Touch ID (Rolle `system`, neue Task-Datei `sudo.yml`)
 
 - `/etc/pam.d/sudo_local` mit `auth sufficient pam_tid.so`, Inhalt wie `/etc/pam.d/sudo_local.template`
-  (übersteht macOS-Updates). Variable `system_sudo_touch_id: true`. Eigentümer root, Modus 0444.
+  (übersteht macOS-Updates). Variable `system_sudo_touch_id: true`. Eigentümer root, Modus 0444. `~/.ssh/config`: verwalteter Block am Anfang (blockinfile) statt ganzer Datei, keine Liste `ssh_servers`; eigene Einträge (Colima-Include, nas) bleiben darunter (Entscheidung beim Bau).
 - `mac_setup/ansible.cfg`: `become_ask_pass = False`, `become_flags = -H -S` (ohne `-n`, sonst kein Touch ID).
 - **Erster Lauf auf einem frischen Mac:** Touch ID ist noch nicht eingerichtet, also `-K`. `bootstrap.sh` übergibt
   `-K` weiterhin; ab dem zweiten Lauf reicht der Finger.

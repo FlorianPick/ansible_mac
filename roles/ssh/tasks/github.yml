@@ -39,10 +39,19 @@
       - --type
       - "{{ item }}"
   loop: [authentication, signing]
-  changed_when: true
+  register: __ssh_github_add
+  changed_when: __ssh_github_add.rc == 0
+  failed_when: false
   when:
     - __ssh_github_keys.rc is defined
     - __ssh_github_list_ok | bool
     - __ssh_github_keys.stdout_lines
       | select('search', (ssh_github_public_key.split() | list)[1] | regex_escape)
       | select('search', item) | list | length == 0
+
+- name: GitHub | Warn if a key could not be added
+  ansible.builtin.debug:
+    msg: "Warnung: gh ssh-key add ({{ item.item }}) fehlgeschlagen: {{ item.stderr | default('') | trim }}"
+  loop: "{{ __ssh_github_add.results | default([]) | selectattr('rc', 'defined') | rejectattr('rc', 'eq', 0) }}"
+  loop_control:
+    label: "{{ item.item }}"

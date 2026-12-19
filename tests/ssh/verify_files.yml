@@ -1,5 +1,5 @@
 ---
-# Läuft mit --skip-tags ssh_launchd,ssh_github (Makefile) in einem Test-Benutzerordner.
+# Läuft mit --skip-tags ssh_launchd_session,ssh_github (Makefile) in einem Test-Benutzerordner.
 - name: Verify the ssh role writes keys, config and allowed_signers
   hosts: localhost
   gather_facts: false
@@ -21,7 +21,12 @@
     - name: Read written files
       ansible.builtin.slurp:
         path: "{{ __test_home }}/{{ item }}"
-      loop: [.ssh/github.pub, .ssh/server.pub, .ssh/config, .config/git/allowed_signers]
+      loop:
+        - .ssh/github.pub
+        - .ssh/server.pub
+        - .ssh/config
+        - .config/git/allowed_signers
+        - Library/LaunchAgents/de.florianpick.ssh-auth-sock.plist
       register: __test_files
 
     - name: Assert file contents
@@ -34,3 +39,4 @@
           - >-
             __test_files.results[3].content | b64decode
             is search('test@example.com namespaces="git" ssh-ed25519 AAAAOLD')
+          - __test_files.results[4].content | b64decode is search('<string>SSH_AUTH_SOCK</string>')

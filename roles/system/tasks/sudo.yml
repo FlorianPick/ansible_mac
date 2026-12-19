@@ -10,7 +10,7 @@
       auth       sufficient     pam_tid.so
     owner: root
     group: wheel
-    mode: "0644"
+    mode: "0444"
   become: true
   when: system_sudo_touch_id | bool
   tags: [system_privileged]

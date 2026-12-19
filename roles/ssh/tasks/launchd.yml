@@ -1,6 +1,13 @@
 ---
 # git signiert mit "ssh-keygen -Y sign", und das kennt nur SSH_AUTH_SOCK, nicht ~/.ssh/config.
 # Der LaunchAgent setzt die Variable bei jeder Anmeldung für alle Programme (Terminal, VS Code).
+- name: Launchd | Create ~/Library/LaunchAgents
+  ansible.builtin.file:
+    path: "{{ __ssh_home }}/Library/LaunchAgents"
+    state: directory
+    mode: "0755"
+  when: ssh_launch_agent | bool
+
 - name: Launchd | Install LaunchAgent for SSH_AUTH_SOCK
   ansible.builtin.copy:
     dest: "{{ __ssh_home }}/Library/LaunchAgents/{{ __ssh_launch_agent_label }}.plist"
@@ -32,6 +39,7 @@
   failed_when: false
   check_mode: false
   when: ssh_launch_agent | bool
+  tags: [ssh_launchd_session]
 
 - name: Launchd | Set SSH_AUTH_SOCK for the current session
   ansible.builtin.command:
@@ -40,3 +48,4 @@
   when:
     - ssh_launch_agent | bool
     - __ssh_launchctl_env.stdout | trim != ssh_agent_socket
+  tags: [ssh_launchd_session]
