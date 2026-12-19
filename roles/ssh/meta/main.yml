@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: ssh
+  author: Florian Pick
+  description: SSH über den Agenten der Bitwarden-App, Commit-Signatur und GitHub-Schlüssel.
+  license: MIT
+  min_ansible_version: "2.19"
+  platforms:
+    - name: MacOSX
+      versions:
+        - all
+  galaxy_tags:
+    - macos
+    - ssh
+dependencies: []

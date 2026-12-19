@@ -1,0 +1,19 @@
+---
+# Benutzerordner; leer = der des angemeldeten Benutzers (Tests setzen einen Testordner)
+ssh_home: ""
+# Socket des SSH-Agenten der Bitwarden-App (App-Store-Version, im Sandbox-Container)
+ssh_agent_socket: "{{ __ssh_home }}/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+# SSH_AUTH_SOCK beim Anmelden per LaunchAgent für alle Programme setzen
+ssh_launch_agent: true
+# Öffentlicher Schlüssel dieses Macs für GitHub (Anmeldung und Commit-Signatur)
+ssh_github_public_key: ""
+# Öffentlicher Schlüssel dieses Macs für entfernte Rechner
+ssh_server_public_key: ""
+# E-Mail-Adresse, mit der Commits signiert werden (für allowed_signers)
+ssh_git_principal: ""
+# Öffentliche Signaturschlüssel, deren Commits als gültig gelten (alle Macs, auch frühere Schlüssel)
+ssh_allowed_signers: []
+# Schlüssel bei GitHub hinterlegen (gh ssh-key add), Anmeldung und Signatur
+ssh_github_register: true
+# Titel der Schlüssel bei GitHub
+ssh_github_key_title: "{{ inventory_hostname }}"

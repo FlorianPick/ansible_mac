@@ -1,0 +1,23 @@
+---
+- name: Check | List keys in the Bitwarden agent
+  ansible.builtin.command: ssh-add -L
+  environment:
+    SSH_AUTH_SOCK: "{{ ssh_agent_socket }}"
+  register: __ssh_agent_keys
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Check | Warn if a key of this Mac is missing in the agent
+  ansible.builtin.debug:
+    msg: >-
+      Warnung: Schlüssel „{{ item.name }}“ fehlt im Bitwarden-Agenten. Bitwarden-App entsperren,
+      Einstellungen → SSH-Agent aktivieren und den Schlüssel im Tresor anlegen (siehe README der Rolle ssh).
+  loop:
+    - {name: github, key: "{{ ssh_github_public_key }}"}
+    - {name: server, key: "{{ ssh_server_public_key }}"}
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - item.key | length > 0
+    - (item.key.split() | list)[1] not in __ssh_agent_keys.stdout

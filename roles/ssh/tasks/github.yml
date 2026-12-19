@@ -1,0 +1,40 @@
+---
+- name: GitHub | List registered keys
+  ansible.builtin.command: gh ssh-key list
+  register: __ssh_github_keys
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - ssh_github_register | bool
+    - ssh_github_public_key | length > 0
+
+- name: GitHub | Warn if gh cannot list keys
+  ansible.builtin.debug:
+    msg: >-
+      Warnung: gh kann die SSH-Schlüssel nicht lesen ({{ __ssh_github_keys.stderr | trim }}).
+      Rechte holen: gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key
+  when:
+    - __ssh_github_keys.rc is defined
+    - __ssh_github_keys.rc != 0
+
+# Eine Zeile je Schlüssel und Typ; registriert ist er, wenn der Schlüsselteil mit dem Typ in einer Zeile steht.
+- name: GitHub | Add key for authentication and signing
+  ansible.builtin.command:
+    argv:
+      - gh
+      - ssh-key
+      - add
+      - "{{ __ssh_home }}/.ssh/github.pub"
+      - --title
+      - "{{ ssh_github_key_title }}"
+      - --type
+      - "{{ item }}"
+  loop: [authentication, signing]
+  changed_when: true
+  when:
+    - __ssh_github_keys.rc is defined
+    - __ssh_github_keys.rc == 0
+    - __ssh_github_keys.stdout_lines
+      | select('search', (ssh_github_public_key.split() | list)[1] | regex_escape)
+      | select('search', item) | list | length == 0

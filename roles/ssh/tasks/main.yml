@@ -1,0 +1,20 @@
+---
+- name: Point SSH_AUTH_SOCK at the Bitwarden agent
+  ansible.builtin.import_tasks: launchd.yml
+  tags: [ssh, ssh_launchd]
+
+- name: Write public keys and SSH config
+  ansible.builtin.import_tasks: config.yml
+  tags: [ssh, ssh_config]
+
+- name: Write allowed signers for commit signatures
+  ansible.builtin.import_tasks: signers.yml
+  tags: [ssh, ssh_signers]
+
+- name: Check the Bitwarden agent
+  ansible.builtin.import_tasks: check.yml
+  tags: [ssh, ssh_check]
+
+- name: Register keys at GitHub
+  ansible.builtin.import_tasks: github.yml
+  tags: [ssh, ssh_github]

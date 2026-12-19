@@ -1,0 +1,37 @@
+---
+- name: Config | Create ~/.ssh
+  ansible.builtin.file:
+    path: "{{ __ssh_home }}/.ssh"
+    state: directory
+    mode: "0700"
+
+# Die .pub-Dateien wählen im Agenten den passenden Schlüssel aus; die privaten Schlüssel bleiben im Tresor.
+- name: Config | Write public keys of this Mac
+  ansible.builtin.copy:
+    dest: "{{ __ssh_home }}/.ssh/{{ item.name }}.pub"
+    content: "{{ item.key | trim }}\n"
+    mode: "0644"
+  loop:
+    - {name: github, key: "{{ ssh_github_public_key }}"}
+    - {name: server, key: "{{ ssh_server_public_key }}"}
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.key | length > 0
+
+# Eigener Block am Anfang: in ~/.ssh/config gewinnt der erste Treffer. Eigene Einträge darunter bleiben.
+- name: Config | Manage block in ~/.ssh/config
+  ansible.builtin.blockinfile:
+    path: "{{ __ssh_home }}/.ssh/config"
+    create: true
+    mode: "0600"
+    insertbefore: BOF
+    marker: "# {mark} verwaltet von florianpick0.ansible_mac.ssh"
+    block: |
+      {% if ssh_github_public_key | length > 0 %}
+      Host github.com
+        IdentityFile ~/.ssh/github.pub
+        IdentitiesOnly yes
+
+      {% endif %}
+      Host *
+        IdentityAgent "{{ ssh_agent_socket }}"

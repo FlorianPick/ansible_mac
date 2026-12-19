@@ -1,0 +1,40 @@
+---
+argument_specs:
+  main:
+    short_description: SSH über den Agenten der Bitwarden-App (Schlüssel nur im Tresor)
+    options:
+      ssh_home:
+        type: str
+        default: ""
+        description: Benutzerordner; leer = der des angemeldeten Benutzers.
+      ssh_agent_socket:
+        type: str
+        description: Socket des Bitwarden-SSH-Agenten.
+      ssh_launch_agent:
+        type: bool
+        default: true
+        description: SSH_AUTH_SOCK beim Anmelden per LaunchAgent für alle Programme setzen.
+      ssh_github_public_key:
+        type: str
+        default: ""
+        description: Öffentlicher Schlüssel dieses Macs für GitHub (Anmeldung und Signatur).
+      ssh_server_public_key:
+        type: str
+        default: ""
+        description: Öffentlicher Schlüssel dieses Macs für entfernte Rechner.
+      ssh_git_principal:
+        type: str
+        default: ""
+        description: E-Mail-Adresse der Commits (allowed_signers).
+      ssh_allowed_signers:
+        type: list
+        elements: str
+        default: []
+        description: Öffentliche Signaturschlüssel, deren Commits als gültig gelten.
+      ssh_github_register:
+        type: bool
+        default: true
+        description: Schlüssel per gh bei GitHub hinterlegen.
+      ssh_github_key_title:
+        type: str
+        description: Titel der Schlüssel bei GitHub (Standard der Inventarname).

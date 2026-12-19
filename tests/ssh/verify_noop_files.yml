@@ -1,0 +1,19 @@
+---
+# Zweiter Lauf nach verify_files: darf nichts ändern (Makefile prüft changed=0).
+- name: Verify a second ssh run changes nothing
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/sshhome"
+    __test_github: ssh-ed25519 AAAATESTGITHUB SSH github test
+    __test_server: ssh-ed25519 AAAATESTSERVER SSH server test
+  tasks:
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.ssh
+      vars:
+        ssh_home: "{{ __test_home }}"
+        ssh_github_public_key: "{{ __test_github }}"
+        ssh_server_public_key: "{{ __test_server }}"
+        ssh_git_principal: test@example.com
+        ssh_allowed_signers: ["{{ __test_github }}", ssh-ed25519 AAAAOLD SSH old]

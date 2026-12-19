@@ -1,0 +1,42 @@
+---
+# git signiert mit "ssh-keygen -Y sign", und das kennt nur SSH_AUTH_SOCK, nicht ~/.ssh/config.
+# Der LaunchAgent setzt die Variable bei jeder Anmeldung für alle Programme (Terminal, VS Code).
+- name: Launchd | Install LaunchAgent for SSH_AUTH_SOCK
+  ansible.builtin.copy:
+    dest: "{{ __ssh_home }}/Library/LaunchAgents/{{ __ssh_launch_agent_label }}.plist"
+    mode: "0644"
+    content: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>{{ __ssh_launch_agent_label }}</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>/bin/launchctl</string>
+          <string>setenv</string>
+          <string>SSH_AUTH_SOCK</string>
+          <string>{{ ssh_agent_socket }}</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+      </dict>
+      </plist>
+  when: ssh_launch_agent | bool
+
+- name: Launchd | Read current SSH_AUTH_SOCK of the session
+  ansible.builtin.command: launchctl getenv SSH_AUTH_SOCK
+  register: __ssh_launchctl_env
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: ssh_launch_agent | bool
+
+- name: Launchd | Set SSH_AUTH_SOCK for the current session
+  ansible.builtin.command:
+    argv: [launchctl, setenv, SSH_AUTH_SOCK, "{{ ssh_agent_socket }}"]
+  changed_when: true
+  when:
+    - ssh_launch_agent | bool
+    - __ssh_launchctl_env.stdout | trim != ssh_agent_socket
