@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Rolle `packages`: Colima beim Anmelden starten (`packages_colima_autostart`) über einen eigenen LaunchAgent mit `HOME`
+  statt des Homebrew-Dienstes, der unter macOS 27 ohne `$HOME` startet und abbricht.
+
 ## 0.4.0 (2026-12-19)
 
 - Rolle `system`: Theme mit Dunkelmodus (`system_appearance_dark`), Akzentfarbe (`system_accent_color`) und

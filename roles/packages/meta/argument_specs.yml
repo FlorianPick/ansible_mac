@@ -97,3 +97,11 @@ argument_specs:
         type: bool
         default: false
         description: Alle Formulae und Casks aktualisieren.
+      packages_homebrew_prefix:
+        type: str
+        default: /opt/homebrew
+        description: Homebrew-Verzeichnis.
+      packages_colima_autostart:
+        type: bool
+        default: false
+        description: Colima beim Anmelden per eigenem LaunchAgent starten (ersetzt den Homebrew-Dienst).

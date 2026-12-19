@@ -29,3 +29,10 @@ packages_mas_apps_absent: []
 
 # Alles aktualisieren (brew upgrade). Nur gezielt: -e packages_upgrade=true --tags packages_upgrade
 packages_upgrade: false
+
+# Homebrew-Verzeichnis (Apple Silicon)
+packages_homebrew_prefix: /opt/homebrew
+
+# Colima beim Anmelden per eigenem LaunchAgent starten (ersetzt "brew services start colima").
+# Setzt voraus, dass colima in packages_homebrew_formulae steht.
+packages_colima_autostart: false

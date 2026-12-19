@@ -1,0 +1,100 @@
+---
+# Colima beim Anmelden starten, mit eigenem LaunchAgent statt "brew services start colima".
+# Der Homebrew-Dienst taugt dafür nicht (macOS 27, Homebrew 7):
+# - macOS lädt ihn beim Anmelden über die Hintergrundobjekte (BTM) ohne $HOME.
+#   Lima bricht dann ab: "panic: $HOME is not defined", Docker läuft nicht.
+# - "colima start -f" mit KeepAlive/SuccessfulExit: Läuft Colima schon, endet der Start mit 0
+#   ("already running, ignoring"), und launchd startet ihn alle 10 Sekunden neu.
+# Der eigene LaunchAgent setzt HOME und PATH, startet "colima start" einmal und
+# versucht es nur nach einem Fehler erneut (z. B. Netz beim Anmelden noch nicht da).
+
+# community.general.homebrew_services (state: absent) prüft nur "running" und lässt einen
+# geladenen, aber gerade nicht laufenden Dienst stehen. Darum den Status selbst lesen ("none" = nicht eingerichtet).
+- name: Colima | Read the Homebrew service
+  ansible.builtin.command: brew services info colima --json
+  register: __packages_colima_service
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Colima | Remove the Homebrew service
+  ansible.builtin.command: brew services stop colima
+  changed_when: true
+  when:
+    - __packages_colima_service.rc == 0
+    - (__packages_colima_service.stdout | from_json | first).status != 'none'
+
+- name: Colima | Create ~/Library/LaunchAgents
+  ansible.builtin.file:
+    path: "{{ __packages_home }}/Library/LaunchAgents"
+    state: directory
+    mode: "0755"
+
+- name: Colima | Install LaunchAgent
+  ansible.builtin.copy:
+    dest: "{{ __packages_colima_plist }}"
+    mode: "0644"
+    content: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>{{ __packages_colima_label }}</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>{{ packages_homebrew_prefix }}/bin/colima</string>
+          <string>start</string>
+        </array>
+        <key>EnvironmentVariables</key>
+        <dict>
+          <key>HOME</key>
+          <string>{{ __packages_home }}</string>
+          <key>PATH</key>
+          <string>{{ __packages_colima_path }}</string>
+        </dict>
+        <key>WorkingDirectory</key>
+        <string>{{ __packages_home }}</string>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>KeepAlive</key>
+        <dict>
+          <key>SuccessfulExit</key>
+          <false/>
+        </dict>
+        <key>ThrottleInterval</key>
+        <integer>30</integer>
+        <key>AbandonProcessGroup</key>
+        <true/>
+        <key>LimitLoadToSessionType</key>
+        <string>Aqua</string>
+        <key>StandardOutPath</key>
+        <string>{{ __packages_home }}/Library/Logs/colima.log</string>
+        <key>StandardErrorPath</key>
+        <string>{{ __packages_home }}/Library/Logs/colima.log</string>
+      </dict>
+      </plist>
+  register: __packages_colima_plist_result
+
+- name: Colima | Check whether the LaunchAgent is loaded
+  ansible.builtin.command:
+    argv: [launchctl, print, "gui/{{ __packages_uid }}/{{ __packages_colima_label }}"]
+  register: __packages_colima_loaded
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Colima | Unload the old LaunchAgent
+  ansible.builtin.command:
+    argv: [launchctl, bootout, "gui/{{ __packages_uid }}/{{ __packages_colima_label }}"]
+  changed_when: true
+  when:
+    - __packages_colima_loaded.rc == 0
+    - __packages_colima_plist_result is changed
+
+# Läuft Colima schon, endet "colima start" sofort mit "already running".
+- name: Colima | Load the LaunchAgent
+  ansible.builtin.command:
+    argv: [launchctl, bootstrap, "gui/{{ __packages_uid }}", "{{ __packages_colima_plist }}"]
+  changed_when: true
+  when: __packages_colima_loaded.rc != 0 or __packages_colima_plist_result is changed

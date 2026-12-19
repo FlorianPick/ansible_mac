@@ -1,0 +1,7 @@
+---
+__packages_home: "{{ ansible_facts['user_dir'] | default(lookup('ansible.builtin.env', 'HOME')) }}"
+__packages_uid: "{{ ansible_facts['user_uid'] | default(lookup('ansible.builtin.pipe', 'id -u')) }}"
+__packages_colima_label: de.florianpick.colima
+__packages_colima_plist: "{{ __packages_home }}/Library/LaunchAgents/{{ __packages_colima_label }}.plist"
+__packages_colima_path: >-
+  {{ packages_homebrew_prefix }}/bin:{{ packages_homebrew_prefix }}/sbin:/usr/bin:/bin:/usr/sbin:/sbin

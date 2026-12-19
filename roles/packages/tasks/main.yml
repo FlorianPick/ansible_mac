@@ -24,3 +24,8 @@
 - name: Manage Homebrew casks
   ansible.builtin.import_tasks: homebrew_casks.yml
   tags: [packages, packages_homebrew]
+
+- name: Start Colima at login
+  ansible.builtin.import_tasks: colima.yml
+  when: packages_colima_autostart | bool
+  tags: [packages, packages_colima]

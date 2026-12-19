@@ -20,6 +20,8 @@ Die Rolle vereinigt beide. Leere Listen bedeuten: nichts tun.
 | `packages_mas_apps`, `…_host` | Liste `{id, name}` | `[]` | App-Store-Apps |
 | `packages_mas_apps_absent` | Liste `{id, name}` | `[]` | App-Store-Apps entfernen |
 | `packages_upgrade` | bool | `false` | alles aktualisieren |
+| `packages_homebrew_prefix` | Text | `/opt/homebrew` | Homebrew-Verzeichnis |
+| `packages_colima_autostart` | bool | `false` | Colima beim Anmelden starten (eigener LaunchAgent) |
 
 ## Beispiel
 
@@ -50,7 +52,12 @@ packages_mas_apps:
   Homebrew ab („existing App is different“). Dann die App einmal von Hand löschen.
 - **Upgrade** nur ausdrücklich: `ansible-playbook site.yml --limit <host> -K -e packages_upgrade=true --tags packages_upgrade`.
   Casks mit Selbstaktualisierung aktualisieren sich selbst und werden dabei übersprungen.
-- **Tags:** `packages`, `packages_homebrew`, `packages_mas`, `packages_upgrade`.
+- **Colima-Autostart:** entfernt den Homebrew-Dienst (`brew services`) und legt
+  `~/Library/LaunchAgents/de.florianpick.colima.plist` an. Grund: macOS startet den Homebrew-Dienst beim Anmelden
+  ohne `$HOME`, Lima bricht dann ab (`panic: $HOME is not defined`); läuft Colima schon, startet launchd ihn alle
+  10 Sekunden neu. Der LaunchAgent setzt `HOME` und `PATH`, führt `colima start` einmal aus und wiederholt nur nach
+  einem Fehler (alle 30 s). `colima stop` von Hand bleibt gestoppt. Log: `~/Library/Logs/colima.log`.
+- **Tags:** `packages`, `packages_homebrew`, `packages_mas`, `packages_colima`, `packages_upgrade`.
 
 ## App Store
 
