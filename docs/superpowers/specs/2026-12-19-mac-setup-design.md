@@ -51,7 +51,7 @@ Ziel-Hosts:
 | Agenten auf dem mini | Laufen unter Florians eigenem Konto. |
 | Erscheinungsbild | Immer dunkel; Theme abgeleitet aus dem Obsidian-Theme Vauxhall (MIT). |
 | Terminal / IDE / Browser | Ghostty / VS Code / Brave (Standardbrowser). |
-| Dotfiles | chezmoi soll installiert werden (Vorschlag unten: chezmoi übernimmt die Dotfiles). |
+| Dotfiles | chezmoi löst die Rolle `dotfiles` ab (entschieden 2026-12-19). |
 | Lizenz | MIT, wann immer möglich. |
 
 ## Bereits erledigt (2026-12-19)
@@ -76,7 +76,7 @@ Ziel-Hosts:
 | 1 | Apps | `packages` | Homebrew-Taps, Formulae, Casks + `mas` |
 | 2 | Systemeinstellungen | `system` | Finder, Dock-Verhalten, Tastatur, Trackpad, Sicherheit, Energie; je Bereich eine Task-Datei |
 | 3 | Geheimnisse | `secrets` | `bws` aus GitHub-Releases (mit Prüfsumme), Token aus dem Schlüsselbund bereitstellen |
-| 4 | Dotfiles | `dotfiles` | chezmoi init/apply mit `FlorianPick/dotfiles` |
+| 4 | Dotfiles | – (chezmoi) | keine Ansible-Rolle: chezmoi kommt über `packages`; `bootstrap.sh` ruft nach dem Playbook einmal `chezmoi init --apply` mit `FlorianPick/dotfiles` auf; Repo `dotfiles` wird auf chezmoi-Struktur umgestellt |
 | 5 | Theme | `theme` | Palette + Schriften als Variablen; Systemfarben, Hintergrund, Vorlagen für Ghostty/VS Code |
 | 6 | Arbeitsplatz | `desktop` | Brave als Standardbrowser, Dock-Inhalte, Anmeldeobjekte |
 | 7 | Server | `server` | nur mini: Energie, SSH, Bildschirmfreigabe, Hermes Agent |
@@ -155,7 +155,6 @@ Host-spezifisch zunächst leer; der mini bekommt `hermes-agent` erst mit Meilens
 
 ## Vorgeschlagen, noch nicht ausdrücklich bestätigt
 
-- chezmoi übernimmt die Dotfiles komplett; Rolle `dotfiles` installiert nur und ruft `chezmoi init --apply`.
 - Tag `uses-secrets` für Rollen mit Geheimnissen; Bitwarden-Maschinenkonto je Mac, nur Lesezugriff auf ein Projekt „macs“.
 - mini: nie schlafen (nur Bildschirme), Wake-on-LAN, Neustart nach Stromausfall, SSH + Bildschirmfreigabe an,
   Updates laden aber nicht automatisch installieren; FileVault bleibt an (Entsperren per SSH ab macOS 26).
