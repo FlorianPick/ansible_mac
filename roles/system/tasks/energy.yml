@@ -1,0 +1,54 @@
+---
+- name: Energy | Read power settings
+  ansible.builtin.command: pmset -g custom
+  register: __system_energy_raw
+  changed_when: false
+  check_mode: false
+
+# Ausgabe: Abschnitte "Battery Power:" (nur mit Akku) und "AC Power:", darin z. B. "displaysleep  2".
+- name: Energy | Determine current power settings
+  ansible.builtin.set_fact:
+    __system_energy_current:
+      has_battery: "{{ __system_energy_battery | length > 0 }}"
+      # Jede Zeile "name  zahl" wird zu einem Eintrag, z. B. {'displaysleep': '2', 'powernap': '1'}
+      battery: "{{ dict(__system_energy_battery | regex_findall('(?m)^\\s*(\\w+)\\s+(\\d+)')) }}"
+      ac: "{{ dict(__system_energy_ac | regex_findall('(?m)^\\s*(\\w+)\\s+(\\d+)')) }}"
+  vars:
+    __system_energy_battery: >-
+      {{ (__system_energy_raw.stdout.split('AC Power:') | first)
+         if 'Battery Power:' in __system_energy_raw.stdout else '' }}
+    __system_energy_ac: "{{ __system_energy_raw.stdout.split('AC Power:') | last }}"
+
+- name: Energy | Set display sleep
+  ansible.builtin.command:
+    argv: [pmset, "{{ item.flag }}", displaysleep, "{{ item.want }}"]
+  loop:
+    - flag: -b
+      want: "{{ system_energy_battery_display_sleep }}"
+      have: "{{ __system_energy_current.battery.displaysleep | default(-1) }}"
+      applies: "{{ __system_energy_current.has_battery }}"
+    - flag: -c
+      want: "{{ system_energy_ac_display_sleep }}"
+      have: "{{ __system_energy_current.ac.displaysleep | default(-1) }}"
+      applies: true
+  loop_control:
+    label: "{{ item.flag }} {{ item.want }}"
+  become: true
+  changed_when: true
+  when:
+    - item.applies | bool
+    - item.want | int != item.have | int
+  tags: [system_privileged]
+
+- name: Energy | Set Power Nap
+  ansible.builtin.command:
+    argv: [pmset, -a, powernap, "{{ __system_energy_powernap_want }}"]
+  become: true
+  changed_when: true
+  when: >-
+    __system_energy_current.ac.powernap | default(-1) | int != __system_energy_powernap_want | int or
+    (__system_energy_current.has_battery
+     and __system_energy_current.battery.powernap | default(-1) | int != __system_energy_powernap_want | int)
+  vars:
+    __system_energy_powernap_want: "{{ 1 if system_energy_powernap else 0 }}"
+  tags: [system_privileged]

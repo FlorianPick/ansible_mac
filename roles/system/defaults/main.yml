@@ -1,0 +1,62 @@
+---
+# Finder – Schreibtisch
+system_finder_desktop_show_internal_drives: false
+system_finder_desktop_show_external_drives: true
+system_finder_desktop_show_removable_media: true
+system_finder_desktop_show_servers: true
+# Finder – neue Fenster: PfDo Dokumente, PfHm Benutzerordner, PfDe Schreibtisch, PfAF Zuletzt benutzt
+system_finder_new_window_target: PfDo
+system_finder_open_folders_in_tabs: false
+# Finder – Erweitert
+system_finder_show_all_extensions: false
+system_finder_warn_extension_change: true
+system_finder_warn_icloud_removal: true
+system_finder_warn_empty_trash: true
+system_finder_remove_old_trash_items: true
+system_finder_folders_first: false
+system_finder_folders_first_on_desktop: false
+# Suche: SCev dieser Mac, SCcf aktueller Ordner, SCsp vorherige Suche
+system_finder_search_scope: SCev
+# Ansicht: Nlsv Liste, icnv Symbole, clmv Spalten, glyv Galerie
+system_finder_view_style: Nlsv
+system_finder_no_ds_store_on_network: true
+system_finder_no_ds_store_on_usb: true
+# Einmalig gemerkte Ordneransichten (.DS_Store) im Benutzerordner löschen (ohne ~/Library)
+system_finder_reset_folder_views: false
+
+# Dock
+system_dock_clear_apps: true
+system_dock_show_recents: false
+system_dock_autohide: true
+system_dock_autohide_delay: 900.0
+system_dock_minimize_to_application: true
+
+# Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)
+system_keyboard_key_repeat: 2
+system_keyboard_initial_key_repeat: 25
+system_keyboard_autocorrect: false
+system_keyboard_auto_capitalization: false
+system_keyboard_double_space_period: false
+system_keyboard_smart_quotes: false
+system_keyboard_smart_dashes: false
+system_keyboard_full_keyboard_navigation: true
+
+# Trackpad (eingebaut und Bluetooth)
+system_trackpad_tap_to_click: true
+system_trackpad_three_finger_drag: true
+system_trackpad_natural_scrolling: true
+# Zeigergeschwindigkeit: 0.0 … 3.0
+system_trackpad_tracking_speed: 2.25
+
+# Sicherheit
+system_firewall_enabled: false
+system_firewall_stealth: true
+system_security_check_filevault: true
+system_security_check_gatekeeper: true
+system_security_check_auto_updates: true
+system_security_check_screenlock_immediate: true
+
+# Energie (Minuten)
+system_energy_battery_display_sleep: 5
+system_energy_ac_display_sleep: 15
+system_energy_powernap: true

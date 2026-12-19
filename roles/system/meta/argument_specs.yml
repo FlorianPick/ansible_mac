@@ -1,0 +1,184 @@
+---
+argument_specs:
+  main:
+    short_description: macOS-Systemeinstellungen setzen (Finder, Dock, Tastatur, Trackpad, Sicherheit, Energie)
+    options:
+      system_finder_desktop_show_internal_drives:
+        type: bool
+        default: false
+        description: "Finder – Schreibtisch"
+      system_finder_desktop_show_external_drives:
+        type: bool
+        default: true
+        description: "Finder – Schreibtisch"
+      system_finder_desktop_show_removable_media:
+        type: bool
+        default: true
+        description: "Finder – Schreibtisch"
+      system_finder_desktop_show_servers:
+        type: bool
+        default: true
+        description: "Finder – Schreibtisch"
+      system_finder_new_window_target:
+        type: str
+        default: PfDo
+        choices: [PfDo, PfHm, PfDe, PfAF]
+        description: "Neue Finder-Fenster: PfDo Dokumente, PfHm Benutzerordner, PfDe Schreibtisch, PfAF Zuletzt"
+      system_finder_open_folders_in_tabs:
+        type: bool
+        default: false
+        description: "Neue Finder-Fenster: PfDo Dokumente, PfHm Benutzerordner, PfDe Schreibtisch, PfAF Zuletzt"
+      system_finder_show_all_extensions:
+        type: bool
+        default: false
+        description: "Finder – Erweitert"
+      system_finder_warn_extension_change:
+        type: bool
+        default: true
+        description: "Finder – Erweitert"
+      system_finder_warn_icloud_removal:
+        type: bool
+        default: true
+        description: "Finder – Erweitert"
+      system_finder_warn_empty_trash:
+        type: bool
+        default: true
+        description: "Finder – Erweitert"
+      system_finder_remove_old_trash_items:
+        type: bool
+        default: true
+        description: "Finder – Erweitert"
+      system_finder_folders_first:
+        type: bool
+        default: false
+        description: "Finder – Erweitert"
+      system_finder_folders_first_on_desktop:
+        type: bool
+        default: false
+        description: "Finder – Erweitert"
+      system_finder_search_scope:
+        type: str
+        default: SCev
+        choices: [SCev, SCcf, SCsp]
+        description: "Suche: SCev dieser Mac, SCcf aktueller Ordner, SCsp vorherige Suche"
+      system_finder_view_style:
+        type: str
+        default: Nlsv
+        choices: [Nlsv, icnv, clmv, glyv]
+        description: "Ansicht: Nlsv Liste, icnv Symbole, clmv Spalten, glyv Galerie"
+      system_finder_no_ds_store_on_network:
+        type: bool
+        default: true
+        description: "Ansicht: Nlsv Liste, icnv Symbole, clmv Spalten, glyv Galerie"
+      system_finder_no_ds_store_on_usb:
+        type: bool
+        default: true
+        description: "Ansicht: Nlsv Liste, icnv Symbole, clmv Spalten, glyv Galerie"
+      system_finder_reset_folder_views:
+        type: bool
+        default: false
+        description: "Einmalig gemerkte Ordneransichten (.DS_Store) im Benutzerordner löschen (ohne ~/Library)"
+      system_dock_clear_apps:
+        type: bool
+        default: true
+        description: "Dock"
+      system_dock_show_recents:
+        type: bool
+        default: false
+        description: "Dock"
+      system_dock_autohide:
+        type: bool
+        default: true
+        description: "Dock"
+      system_dock_autohide_delay:
+        type: float
+        default: 900.0
+        description: "Dock"
+      system_dock_minimize_to_application:
+        type: bool
+        default: true
+        description: "Dock"
+      system_keyboard_key_repeat:
+        type: int
+        default: 2
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_initial_key_repeat:
+        type: int
+        default: 25
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_autocorrect:
+        type: bool
+        default: false
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_auto_capitalization:
+        type: bool
+        default: false
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_double_space_period:
+        type: bool
+        default: false
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_smart_quotes:
+        type: bool
+        default: false
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_smart_dashes:
+        type: bool
+        default: false
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_keyboard_full_keyboard_navigation:
+        type: bool
+        default: true
+        description: "Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)"
+      system_trackpad_tap_to_click:
+        type: bool
+        default: true
+        description: "Trackpad (eingebaut und Bluetooth)"
+      system_trackpad_three_finger_drag:
+        type: bool
+        default: true
+        description: "Trackpad (eingebaut und Bluetooth)"
+      system_trackpad_natural_scrolling:
+        type: bool
+        default: true
+        description: "Trackpad (eingebaut und Bluetooth)"
+      system_trackpad_tracking_speed:
+        type: float
+        default: 2.25
+        description: "Zeigergeschwindigkeit: 0.0 … 3.0"
+      system_firewall_enabled:
+        type: bool
+        default: false
+        description: "Sicherheit"
+      system_firewall_stealth:
+        type: bool
+        default: true
+        description: "Sicherheit"
+      system_security_check_filevault:
+        type: bool
+        default: true
+        description: "Sicherheit"
+      system_security_check_gatekeeper:
+        type: bool
+        default: true
+        description: "Sicherheit"
+      system_security_check_auto_updates:
+        type: bool
+        default: true
+        description: "Sicherheit"
+      system_security_check_screenlock_immediate:
+        type: bool
+        default: true
+        description: "Sicherheit"
+      system_energy_battery_display_sleep:
+        type: int
+        default: 5
+        description: "Energie (Minuten)"
+      system_energy_ac_display_sleep:
+        type: int
+        default: 15
+        description: "Energie (Minuten)"
+      system_energy_powernap:
+        type: bool
+        default: true
+        description: "Energie (Minuten)"

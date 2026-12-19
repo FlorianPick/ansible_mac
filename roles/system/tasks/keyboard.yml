@@ -1,0 +1,20 @@
+---
+- name: Keyboard | Apply settings
+  community.general.osx_defaults:
+    domain: NSGlobalDomain
+    key: "{{ item.key }}"
+    type: "{{ item.type | default('bool') }}"
+    value: "{{ item.value }}"
+  loop:
+    - {key: KeyRepeat, type: int, value: "{{ system_keyboard_key_repeat }}"}
+    - {key: InitialKeyRepeat, type: int, value: "{{ system_keyboard_initial_key_repeat }}"}
+    - {key: NSAutomaticSpellingCorrectionEnabled, value: "{{ system_keyboard_autocorrect }}"}
+    - {key: WebAutomaticSpellingCorrectionEnabled, value: "{{ system_keyboard_autocorrect }}"}
+    - {key: NSAutomaticCapitalizationEnabled, value: "{{ system_keyboard_auto_capitalization }}"}
+    - {key: NSAutomaticPeriodSubstitutionEnabled, value: "{{ system_keyboard_double_space_period }}"}
+    - {key: NSAutomaticQuoteSubstitutionEnabled, value: "{{ system_keyboard_smart_quotes }}"}
+    - {key: NSAutomaticDashSubstitutionEnabled, value: "{{ system_keyboard_smart_dashes }}"}
+    # 2 = Tab erreicht alle Bedienelemente, 0 = nur Textfelder
+    - {key: AppleKeyboardUIMode, type: int, value: "{{ 2 if system_keyboard_full_keyboard_navigation else 0 }}"}
+  loop_control:
+    label: "{{ item.key }}"

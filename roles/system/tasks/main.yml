@@ -1,0 +1,24 @@
+---
+- name: Finder
+  ansible.builtin.import_tasks: finder.yml
+  tags: [system, system_finder]
+
+- name: Dock
+  ansible.builtin.import_tasks: dock.yml
+  tags: [system, system_dock]
+
+- name: Keyboard
+  ansible.builtin.import_tasks: keyboard.yml
+  tags: [system, system_keyboard]
+
+- name: Trackpad
+  ansible.builtin.import_tasks: trackpad.yml
+  tags: [system, system_trackpad]
+
+- name: Security
+  ansible.builtin.import_tasks: security.yml
+  tags: [system, system_security]
+
+- name: Energy
+  ansible.builtin.import_tasks: energy.yml
+  tags: [system, system_energy]

@@ -1,0 +1,42 @@
+# Rolle `system`
+
+Setzt macOS-Systemeinstellungen: Finder, Dock, Tastatur, Trackpad, Sicherheit und Energie. Jede Einstellung ist eine
+Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`, geprüft über
+`meta/argument_specs.yml`). Je Mac überstimmbar in `host_vars`.
+
+## Beispiel
+
+```yaml
+- hosts: macbook_air
+  roles:
+    - role: florianpick0.ansible_mac.system
+      vars:
+        system_firewall_enabled: true
+```
+
+## Verhalten
+
+- **Idempotent:** Jede Einstellung wird nur geschrieben, wenn sie abweicht. Finder und Dock starten nur nach einer
+  Änderung neu.
+- **sudo** brauchen nur Firewall und Energie (`pmset`); diese Tasks tragen den Tag `system_privileged`. Ohne
+  sudo: `--skip-tags system_privileged`.
+- **Nur geprüft, nie geschaltet:** FileVault, Gatekeeper, automatische macOS-Updates und „Passwort sofort“ nach dem
+  Ruhezustand. Ist etwas davon aus, erscheint eine Warnung mit der Abhilfe. Die Bildschirmsperre lässt sich nur mit
+  dem Anmeldepasswort setzen (`sysadminctl -screenLock immediate -password -`), das nicht in Ansible landen soll.
+- **Gemerkte Ordneransichten** (`.DS_Store`) überstimmen die Finder-Vorgabe. Einmalig zurücksetzen:
+  `-e system_finder_reset_folder_views=true` (löscht sie im Benutzerordner, `~/Library` bleibt).
+- **Trackpad und Tastatur** wirken in manchen Apps erst nach dem Ab- und Anmelden.
+
+## Tags
+
+`system`, `system_finder`, `system_dock`, `system_keyboard`, `system_trackpad`, `system_security`,
+`system_energy`, `system_privileged`.
+
+## Nicht automatisierbar
+
+- Seitenleisten-Favoriten im Finder (Auswahl und Reihenfolge): macOS speichert sie nicht als einfache Einstellung.
+- Schreibtisch und Dokumente in iCloud: hängt an der Apple-ID-Anmeldung.
+
+## Lizenz
+
+MIT

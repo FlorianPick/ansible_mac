@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: system
+  author: Florian Pick
+  description: Setzt macOS-Systemeinstellungen (Finder, Dock, Tastatur, Trackpad, Sicherheit, Energie).
+  license: MIT
+  min_ansible_version: "2.19"
+  platforms:
+    - name: MacOSX
+      versions:
+        - all
+  galaxy_tags:
+    - macos
+    - workstation
+dependencies: []

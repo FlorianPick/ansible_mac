@@ -1,0 +1,15 @@
+---
+# Läuft mit --check und --skip-tags system_privileged (Makefile): ändert nichts, braucht kein sudo.
+- name: Verify the system role runs in check mode
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+
+    - name: Assert current state was read
+      ansible.builtin.assert:
+        that:
+          - __system_firewall_state is defined
+          - __system_energy_current.ac.displaysleep is defined

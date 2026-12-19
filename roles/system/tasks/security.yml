@@ -1,0 +1,76 @@
+---
+- name: Security | Read firewall state
+  ansible.builtin.command: /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate --getstealthmode
+  register: __system_firewall_raw
+  changed_when: false
+  check_mode: false
+
+- name: Security | Determine firewall state
+  ansible.builtin.set_fact:
+    __system_firewall_state:
+      enabled: "{{ __system_firewall_raw.stdout is search('Firewall is enabled') }}"
+      stealth: "{{ __system_firewall_raw.stdout is search('stealth mode is on') }}"
+
+- name: Security | Switch firewall
+  ansible.builtin.command:
+    argv:
+      - /usr/libexec/ApplicationFirewall/socketfilterfw
+      - --setglobalstate
+      - "{{ 'on' if system_firewall_enabled else 'off' }}"
+  become: true
+  changed_when: true
+  when: system_firewall_enabled != __system_firewall_state.enabled
+  tags: [system_privileged]
+
+- name: Security | Switch stealth mode
+  ansible.builtin.command:
+    argv:
+      - /usr/libexec/ApplicationFirewall/socketfilterfw
+      - --setstealthmode
+      - "{{ 'on' if system_firewall_stealth else 'off' }}"
+  become: true
+  changed_when: true
+  when:
+    - system_firewall_enabled
+    - system_firewall_stealth != __system_firewall_state.stealth
+  tags: [system_privileged]
+
+# FileVault, Gatekeeper, Updates und Bildschirmsperre schaltet die Rolle nicht selbst; sie prüft nur.
+# Die Bildschirmsperre lässt sich nur mit dem Anmeldepasswort setzen (sysadminctl), das hier nie landen soll.
+- name: Security | Read protection status
+  ansible.builtin.command: "{{ item.cmd }}"
+  loop:
+    - {name: filevault, cmd: fdesetup status, check: "{{ system_security_check_filevault }}"}
+    - {name: gatekeeper, cmd: spctl --status, check: "{{ system_security_check_gatekeeper }}"}
+    - name: auto_updates
+      cmd: defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates
+      check: "{{ system_security_check_auto_updates }}"
+    - {name: screenlock, cmd: sysadminctl -screenLock status, check: "{{ system_security_check_screenlock_immediate }}"}
+  loop_control:
+    label: "{{ item.name }}"
+  register: __system_security_raw
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: item.check
+
+- name: Security | Warn about disabled protections
+  ansible.builtin.debug:
+    msg: "Warnung: {{ __system_security_messages[item.item.name] }}"
+  loop: "{{ __system_security_raw.results | selectattr('rc', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: not ((item.stdout ~ ' ' ~ item.stderr) is search(__system_security_expect[item.item.name], multiline=true))
+  vars:
+    __system_security_expect:
+      filevault: 'FileVault is On'
+      gatekeeper: 'assessments enabled'
+      auto_updates: '^1\b'
+      screenlock: 'immediate'
+    __system_security_messages:
+      filevault: FileVault ist aus. Systemeinstellungen > Datenschutz & Sicherheit > FileVault einschalten.
+      gatekeeper: Gatekeeper ist aus. Einschalten mit `sudo spctl --global-enable`.
+      auto_updates: Automatische macOS-Updates sind aus. Systemeinstellungen > Allgemein > Softwareupdate.
+      screenlock: >-
+        Passwort wird nicht sofort verlangt. Systemeinstellungen > Sperrbildschirm >
+        „Passwort erforderlich“ auf „Sofort“, oder `sysadminctl -screenLock immediate -password -`.

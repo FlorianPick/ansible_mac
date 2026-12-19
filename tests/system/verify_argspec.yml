@@ -1,0 +1,23 @@
+---
+- name: Verify argument_specs reject an unknown Finder view
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role with an invalid view style
+      block:
+        - name: Include role
+          ansible.builtin.include_role:
+            name: florianpick0.ansible_mac.system
+          vars:
+            system_finder_view_style: Riesig
+        - name: Remember that nothing failed
+          ansible.builtin.set_fact:
+            __test_failed: false
+      rescue:
+        - name: Remember the argument error
+          ansible.builtin.set_fact:
+            __test_failed: "{{ 'argument_errors' in ansible_failed_result }}"
+
+    - name: Assert the invalid value was rejected
+      ansible.builtin.assert:
+        that: __test_failed

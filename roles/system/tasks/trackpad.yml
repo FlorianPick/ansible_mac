@@ -1,0 +1,45 @@
+---
+# Eingebautes und Bluetooth-Trackpad (Magic Trackpad am Mac mini) bekommen dieselben Werte.
+# Ziehen mit drei Fingern belegt drei Finger; Mission Control und Schreibtischwechsel wandern auf vier Finger.
+- name: Trackpad | Apply settings to built-in and Bluetooth trackpads
+  community.general.osx_defaults:
+    domain: "{{ item.0 }}"
+    key: "{{ item.1.key }}"
+    type: "{{ item.1.type | default('bool') }}"
+    value: "{{ item.1.value }}"
+  loop: "{{ __system_trackpad_domains | product(__system_trackpad_settings) | list }}"
+  loop_control:
+    label: "{{ item.0 }} {{ item.1.key }}"
+  vars:
+    __system_trackpad_domains:
+      - com.apple.AppleMultitouchTrackpad
+      - com.apple.driver.AppleBluetoothMultitouch.trackpad
+    __system_trackpad_settings:
+      - {key: Clicking, type: int, value: "{{ 1 if system_trackpad_tap_to_click else 0 }}"}
+      - {key: TrackpadThreeFingerDrag, value: "{{ system_trackpad_three_finger_drag }}"}
+      - key: TrackpadThreeFingerHorizSwipeGesture
+        type: int
+        value: "{{ 0 if system_trackpad_three_finger_drag else 2 }}"
+      - key: TrackpadThreeFingerVertSwipeGesture
+        type: int
+        value: "{{ 0 if system_trackpad_three_finger_drag else 2 }}"
+      - {key: TrackpadFourFingerHorizSwipeGesture, type: int, value: 2}
+      - {key: TrackpadFourFingerVertSwipeGesture, type: int, value: 2}
+
+- name: Trackpad | Apply global settings
+  community.general.osx_defaults:
+    domain: NSGlobalDomain
+    host: "{{ item.host | default(omit) }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop:
+    - {key: com.apple.mouse.tapBehavior, type: int, value: "{{ 1 if system_trackpad_tap_to_click else 0 }}"}
+    - key: com.apple.mouse.tapBehavior
+      host: currentHost
+      type: int
+      value: "{{ 1 if system_trackpad_tap_to_click else 0 }}"
+    - {key: com.apple.swipescrolldirection, type: bool, value: "{{ system_trackpad_natural_scrolling }}"}
+    - {key: com.apple.trackpad.scaling, type: float, value: "{{ system_trackpad_tracking_speed }}"}
+  loop_control:
+    label: "{{ item.key }} {{ item.host | default('') }}"

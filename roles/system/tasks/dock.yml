@@ -1,0 +1,25 @@
+---
+- name: Dock | Remove pinned apps and stacks
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: "{{ item }}"
+    type: array
+    value: []
+  loop: [persistent-apps, persistent-others]
+  when: system_dock_clear_apps
+  notify: Restart Dock
+
+- name: Dock | Apply settings
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: "{{ item.key }}"
+    type: "{{ item.type | default('bool') }}"
+    value: "{{ item.value }}"
+  loop:
+    - {key: show-recents, value: "{{ system_dock_show_recents }}"}
+    - {key: autohide, value: "{{ system_dock_autohide }}"}
+    - {key: autohide-delay, type: float, value: "{{ system_dock_autohide_delay }}"}
+    - {key: minimize-to-application, value: "{{ system_dock_minimize_to_application }}"}
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Restart Dock
