@@ -25,6 +25,7 @@ Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`
   dem Anmeldepasswort setzen (`sysadminctl -screenLock immediate -password -`), das nicht in Ansible landen soll.
 - **Gemerkte Ordneransichten** (`.DS_Store`) überstimmen die Finder-Vorgabe. Einmalig zurücksetzen:
   `-e system_finder_reset_folder_views=true` (löscht sie im Benutzerordner, `~/Library` bleibt).
+- **Firewall:** `system_firewall_enabled` ist standardmäßig `null` (nicht anfassen); `true`/`false` schaltet.
 - **Trackpad und Tastatur** wirken in manchen Apps erst nach dem Ab- und Anmelden.
 
 ## Tags
@@ -35,6 +36,8 @@ Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`
 ## Nicht automatisierbar
 
 - Seitenleisten-Favoriten im Finder (Auswahl und Reihenfolge): macOS speichert sie nicht als einfache Einstellung.
+- Übrige Seitenleisten-Schalter (Zuletzt benutzt, Geteilt, Orte …) aus demselben Grund.
+- „Dateinamen vorschlagen“: kein bekannter `defaults`-Schlüssel.
 - Schreibtisch und Dokumente in iCloud: hängt an der Apple-ID-Anmeldung.
 
 ## Lizenz

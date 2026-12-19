@@ -1,0 +1,42 @@
+---
+# Läuft mit --tags system_finder_reset (Makefile): nur das Aufräumen, in einem Test-Ordner unter tests/output.
+- name: Verify folder view reset deletes .DS_Store but keeps Library
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_root: "{{ playbook_dir }}/../output/reset"
+  tasks:
+    - name: Create test tree
+      ansible.builtin.copy:
+        content: x
+        dest: "{{ __test_root }}/{{ item }}"
+        mode: "0644"
+      loop: [Projekte/.DS_Store, .DS_Store, Library/Prefs/.DS_Store, Projekte/notiz.txt]
+      tags: [always]
+
+    - name: Run the reset
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+        apply:
+          tags: [system_finder_reset]
+      vars:
+        system_finder_reset_folder_views: true
+        system_finder_reset_folder_views_path: "{{ __test_root }}"
+        system_restart_apps: false
+      tags: [always]
+
+    - name: Look at the test tree
+      ansible.builtin.stat:
+        path: "{{ __test_root }}/{{ item }}"
+      loop: [Projekte/.DS_Store, .DS_Store, Library/Prefs/.DS_Store, Projekte/notiz.txt]
+      register: __test_stat
+      tags: [always]
+
+    - name: Assert only .DS_Store outside Library is gone
+      ansible.builtin.assert:
+        that:
+          - not __test_stat.results[0].stat.exists
+          - not __test_stat.results[1].stat.exists
+          - __test_stat.results[2].stat.exists
+          - __test_stat.results[3].stat.exists
+      tags: [always]

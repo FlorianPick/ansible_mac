@@ -1,4 +1,7 @@
 ---
+# Finder und Dock nach Änderungen neu starten
+system_restart_apps: true
+
 # Finder – Schreibtisch
 system_finder_desktop_show_internal_drives: false
 system_finder_desktop_show_external_drives: true
@@ -23,6 +26,8 @@ system_finder_no_ds_store_on_network: true
 system_finder_no_ds_store_on_usb: true
 # Einmalig gemerkte Ordneransichten (.DS_Store) im Benutzerordner löschen (ohne ~/Library)
 system_finder_reset_folder_views: false
+# Wo aufgeräumt wird; leer = Benutzerordner
+system_finder_reset_folder_views_path: ""
 
 # Dock
 system_dock_clear_apps: true
@@ -32,7 +37,7 @@ system_dock_autohide_delay: 900.0
 system_dock_minimize_to_application: true
 
 # Tastatur (KeyRepeat: 2 schnell … 120 langsam; InitialKeyRepeat: 15 kurz … 120 lang)
-system_keyboard_key_repeat: 2
+system_keyboard_key_repeat: 6
 system_keyboard_initial_key_repeat: 25
 system_keyboard_autocorrect: false
 system_keyboard_auto_capitalization: false
@@ -49,7 +54,8 @@ system_trackpad_natural_scrolling: true
 system_trackpad_tracking_speed: 2.25
 
 # Sicherheit
-system_firewall_enabled: false
+# Firewall: true an, false aus, null nicht anfassen
+system_firewall_enabled: null
 system_firewall_stealth: true
 system_security_check_filevault: true
 system_security_check_gatekeeper: true

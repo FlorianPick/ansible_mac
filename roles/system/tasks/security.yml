@@ -19,7 +19,9 @@
       - "{{ 'on' if system_firewall_enabled else 'off' }}"
   become: true
   changed_when: true
-  when: system_firewall_enabled != __system_firewall_state.enabled
+  when:
+    - system_firewall_enabled is not none
+    - system_firewall_enabled != __system_firewall_state.enabled
   tags: [system_privileged]
 
 - name: Security | Switch stealth mode
@@ -31,6 +33,7 @@
   become: true
   changed_when: true
   when:
+    - system_firewall_enabled is not none
     - system_firewall_enabled
     - system_firewall_stealth != __system_firewall_state.stealth
   tags: [system_privileged]
