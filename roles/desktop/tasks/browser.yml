@@ -2,6 +2,8 @@
 # macOS lässt den Standardbrowser nur mit Bestätigung wechseln: `defaultbrowser` öffnet einen Dialog
 # („… verwenden“ / „Safari weiter verwenden“). Erst der Klick setzt ihn. Die Rolle fragt deshalb vorher ab
 # und ruft `defaultbrowser` nur auf, wenn ein anderer Browser Standard ist. So bleibt jeder weitere Lauf ruhig.
+# Den aktuellen Standard liest die Rolle direkt aus LaunchServices: `defaultbrowser` vergleicht die Bundle-ID
+# mit Groß-/Kleinschreibung (com.brave.Browser vs. gespeichert com.brave.browser) und markiert Brave darum nie mit *.
 - name: Browser | Install defaultbrowser
   community.general.homebrew:
     name: defaultbrowser
@@ -30,8 +32,28 @@
   vars:
     __desktop_browser_names: "{{ __desktop_browsers.stdout_lines | map('regex_replace', '^[*\\s]+', '') | list }}"
 
+- name: Browser | Read https handler from LaunchServices
+  ansible.builtin.command: >-
+    plutil -convert json -o -
+    {{ ansible_env.HOME }}/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist
+  register: __desktop_ls
+  changed_when: false
+  failed_when: false  # Fehlt auf einem frischen Mac.
+  check_mode: false
+
+# com.brave.browser → browser. Ohne plist oder ohne https-Eintrag: "".
+- name: Browser | Determine current default browser
+  ansible.builtin.set_fact:
+    __desktop_current_browser: >-
+      {{ ((((__desktop_ls.stdout | from_json).LSHandlers | default([])
+            | selectattr('LSHandlerURLScheme', 'defined')
+            | selectattr('LSHandlerURLScheme', 'equalto', 'https')
+            | map(attribute='LSHandlerRoleAll') | select('defined') | first | default(''))
+          if __desktop_ls.rc == 0 else '')
+         | split('.') | last | default('') | lower) }}
+
 - name: Browser | Set default browser (macOS asks for confirmation)
   ansible.builtin.command: defaultbrowser {{ desktop_default_browser | quote }}
-  when: ('* ' ~ desktop_default_browser) not in (__desktop_browsers.stdout_lines | map('trim') | list)
+  when: __desktop_current_browser != (desktop_default_browser | lower)
   changed_when: true
   notify: Remind to confirm the default browser dialog
