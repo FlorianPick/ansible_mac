@@ -1,12 +1,27 @@
 # Meilenstein 2: Rolle `system` (Systemeinstellungen)
 
-Status: **Entwurf, Brainstorming läuft** (Finder, Dock, Tastatur, Trackpad entschieden).
+Status: **zur Freigabe** (alle Bereiche entschieden, nur eigene Tastenkürzel folgen später).
 Übergeordnetes Design: `2026-12-19-mac-setup-design.md`.
 
 ## Ziel
 
 Jeder Mac sieht nach einem Lauf gleich aus und verhält sich gleich, ohne dass Florian Systemeinstellungen von Hand
 setzt. Die Rolle `system` setzt Einstellungen per `community.general.osx_defaults`, je Bereich eine Task-Datei.
+
+## Ansatz
+
+Betrachtet:
+
+1. **Je Bereich eine Task-Datei mit `community.general.osx_defaults`** (gewählt). Jede Einstellung ist eine
+   Rollenvariable mit dem Wert aus diesem Design als Vorgabe; `host_vars` können sie je Mac überstimmen. Für
+   Einstellungen ohne `defaults`-Schlüssel (Firewall, `pmset`, Bildschirmsperre) ein `command` mit Prüfung vorher,
+   damit der Lauf idempotent bleibt. Finder und Dock werden per Handler neu gestartet.
+2. Eine einzige Liste von `{domain, key, type, value}` in einer Variable, abgearbeitet in einer Schleife. Kürzer,
+   aber ohne sprechende Variablen und ohne `argument_specs`, die Werte prüfen; Abweichungen je Mac schwerer zu lesen.
+3. `.plist`-Dateien kopieren. Überschreibt alles, was nicht im Repo steht, und bricht bei macOS-Updates leicht.
+
+Gewählt ist 1, passend zu Meilenstein 1 (Rolle mit Präfix-Variablen, `argument_specs`, Tests) und zum
+Gesamt-Design („je Bereich eine Task-Datei“).
 
 ## Bereiche
 
@@ -17,8 +32,8 @@ setzt. Die Rolle `system` setzt Einstellungen per `community.general.osx_default
 | Tastatur | entschieden |
 | Eigene Tastenkürzel | später, Florian meldet sich |
 | Trackpad | entschieden |
-| Sicherheit | offen |
-| Energie | offen |
+| Sicherheit | entschieden |
+| Energie | entschieden |
 
 ## Finder (entschieden)
 
@@ -70,3 +85,38 @@ Florian nutzt das Dock nicht, sondern Spotlight bzw. Alfred.
 - Scrollrichtung „natürlich“ bleibt.
 - Zeigergeschwindigkeit etwa 75 % des Reglers (`com.apple.trackpad.scaling`), auf beiden Macs.
 - Klickstärke mittel und Force Click unverändert.
+
+## Sicherheit (entschieden)
+
+- Firewall mit Tarnmodus an, **nur auf dem Air** (Variable je Host). Mac mini: in Meilenstein 7 passend zu den Diensten.
+- Passwort sofort nach Ruhezustand oder Bildschirmschoner, beide Macs.
+- FileVault, Gatekeeper und automatische macOS-Updates sind an und bleiben so: die Rolle prüft sie nur und warnt,
+  wenn eins aus ist (sie schaltet nichts davon selbst ein oder aus).
+
+## Energie (entschieden)
+
+- Air mit Akku: Bildschirm aus nach 5 Minuten. Am Netzteil: nach 15 Minuten.
+- Power Nap bleibt an.
+- Mac mini: Schlaf und Aufwachen über das Netz in Meilenstein 7.
+
+## Nicht in diesem Meilenstein
+
+- Eigene Tastenkürzel (Florian meldet sich), Zusammenspiel mit Alfred.
+- Server-Einstellungen des Mac mini (Firewall, Schlaf, entfernte Anmeldung): Meilenstein 7.
+- Farben, Schriften, Hintergrund: Meilenstein 5.
+
+## Meine Entscheidungen (bitte prüfen)
+
+- **Rechnernamen setzt die Rolle nicht.** Das Gesamt-Design sah das vor, solange `bootstrap.sh` den Mac am Namen
+  erkannte. Seit der Erkennung am Modell braucht es keinen bestimmten Namen mehr.
+- **Werte, die Florian als Prozent oder Reglerstellung genannt hat**, übersetze ich beim Bauen in die
+  `defaults`-Werte und prüfe sie in den Systemeinstellungen (Tastenwiederholung, Zeigergeschwindigkeit 75 %).
+- **Einmaliges Aufräumen der Ordneransichten** läuft als eigener Schalter (Standard aus), den Florian beim ersten
+  Lauf einmal setzt, damit es nicht bei jedem Lauf passiert.
+- **Alfred** kommt in die Paketliste von `mac_setup` (Rolle `packages`), nicht in die Rolle `system`.
+
+## Dem Builder überlassen
+
+Variablennamen (Präfix `system_`), Aufteilung der Task-Dateien, Tests nach dem Muster von Meilenstein 1, und wie die
+Seitenleisten-Favoriten gesetzt werden, falls überhaupt möglich (sonst Florian sagen und im README als manuelle
+Nacharbeit aufführen).
