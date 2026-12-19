@@ -5,6 +5,7 @@
 - Rolle `system`: Theme mit Dunkelmodus (`system_appearance_dark`), Akzentfarbe (`system_accent_color`) und
   Hintergrundbild (`system_wallpaper_url`, `system_wallpaper_name`). Das Bild wird nach `/Library/Desktop Pictures`
   geladen und von Hand für alle Spaces ausgewählt.
+- Neue Rolle `desktop`: Standardbrowser idempotent per `defaultbrowser` (`desktop_default_browser`), macOS fragt per Dialog nach.
 
 ## 0.3.0 (2026-12-19)
 
