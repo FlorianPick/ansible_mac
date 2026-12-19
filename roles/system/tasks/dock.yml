@@ -6,7 +6,7 @@
     type: array
     value: []
   loop: [persistent-apps, persistent-others]
-  when: system_dock_clear_apps
+  when: system_dock_clear_apps | bool
   notify: Restart Dock
 
 - name: Dock | Apply settings

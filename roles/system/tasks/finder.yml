@@ -59,7 +59,7 @@
   changed_when: __system_finder_reset_result.stdout | length > 0
   # find meldet 1, wenn es geschützte Ordner nicht lesen darf; das ist hier kein Fehler.
   failed_when: __system_finder_reset_result.rc > 1
-  when: system_finder_reset_folder_views
+  when: system_finder_reset_folder_views | bool
   vars:
     __system_finder_reset_root: >-
       {{ system_finder_reset_folder_views_path

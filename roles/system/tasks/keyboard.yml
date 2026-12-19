@@ -15,6 +15,6 @@
     - {key: NSAutomaticQuoteSubstitutionEnabled, value: "{{ system_keyboard_smart_quotes }}"}
     - {key: NSAutomaticDashSubstitutionEnabled, value: "{{ system_keyboard_smart_dashes }}"}
     # 2 = Tab erreicht alle Bedienelemente, 0 = nur Textfelder
-    - {key: AppleKeyboardUIMode, type: int, value: "{{ 2 if system_keyboard_full_keyboard_navigation else 0 }}"}
+    - {key: AppleKeyboardUIMode, type: int, value: "{{ 2 if system_keyboard_full_keyboard_navigation | bool else 0 }}"}
   loop_control:
     label: "{{ item.key }}"

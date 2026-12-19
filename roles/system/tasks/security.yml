@@ -16,12 +16,12 @@
     argv:
       - /usr/libexec/ApplicationFirewall/socketfilterfw
       - --setglobalstate
-      - "{{ 'on' if system_firewall_enabled else 'off' }}"
+      - "{{ 'on' if system_firewall_enabled | bool else 'off' }}"
   become: true
   changed_when: true
   when:
     - system_firewall_enabled is not none
-    - system_firewall_enabled != __system_firewall_state.enabled
+    - system_firewall_enabled | bool != __system_firewall_state.enabled
   tags: [system_privileged]
 
 - name: Security | Switch stealth mode
@@ -29,13 +29,13 @@
     argv:
       - /usr/libexec/ApplicationFirewall/socketfilterfw
       - --setstealthmode
-      - "{{ 'on' if system_firewall_stealth else 'off' }}"
+      - "{{ 'on' if system_firewall_stealth | bool else 'off' }}"
   become: true
   changed_when: true
   when:
     - system_firewall_enabled is not none
-    - system_firewall_enabled
-    - system_firewall_stealth != __system_firewall_state.stealth
+    - system_firewall_enabled | bool
+    - system_firewall_stealth | bool != __system_firewall_state.stealth
   tags: [system_privileged]
 
 # FileVault, Gatekeeper, Updates und Bildschirmsperre schaltet die Rolle nicht selbst; sie prüft nur.
@@ -55,7 +55,7 @@
   changed_when: false
   failed_when: false
   check_mode: false
-  when: item.check
+  when: item.check | bool
 
 - name: Security | Warn about disabled protections
   ansible.builtin.debug:

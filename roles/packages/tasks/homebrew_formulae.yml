@@ -14,7 +14,7 @@
   changed_when: false
   check_mode: false
   when:
-    - packages_homebrew_trust_taps
+    - packages_homebrew_trust_taps | bool
     - __packages_taps | length > 0
 
 - name: Homebrew | Determine taps to trust

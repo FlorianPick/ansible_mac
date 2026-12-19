@@ -28,7 +28,8 @@
         name: florianpick0.ansible_mac.system
       # Kein "apply: tags": das würde jede Task der Rolle mit dem Tag versehen und echte Einstellungen schreiben.
       vars:
-        system_finder_reset_folder_views: true
+        # Als Text wie bei -e system_finder_reset_folder_views=true
+        system_finder_reset_folder_views: "true"
         system_finder_reset_folder_views_path: "{{ __test_root }}"
         system_restart_apps: false
       tags: [always]

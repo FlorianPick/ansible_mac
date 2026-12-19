@@ -50,5 +50,5 @@
     (__system_energy_current.has_battery
      and __system_energy_current.battery.powernap | default(-1) | int != __system_energy_powernap_want | int)
   vars:
-    __system_energy_powernap_want: "{{ 1 if system_energy_powernap else 0 }}"
+    __system_energy_powernap_want: "{{ 1 if system_energy_powernap | bool else 0 }}"
   tags: [system_privileged]

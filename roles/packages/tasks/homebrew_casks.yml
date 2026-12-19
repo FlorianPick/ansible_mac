@@ -14,7 +14,7 @@
   when: __packages_casks | length > 0
 
 - name: Homebrew | Upgrade all packages
-  when: packages_upgrade
+  when: packages_upgrade | bool
   tags: [packages_upgrade]
   block:
     - name: Homebrew | Update Homebrew and upgrade formulae

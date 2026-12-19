@@ -5,7 +5,7 @@
     __packages_formulae: "{{ (packages_homebrew_formulae + packages_homebrew_formulae_host) | unique }}"
     __packages_casks: "{{ (packages_homebrew_casks + packages_homebrew_casks_host) | unique }}"
     __packages_mas_apps: "{{ (packages_mas_apps + packages_mas_apps_host) | unique }}"
-    __packages_cask_install_options: "{{ ['adopt'] if packages_homebrew_cask_adopt else [] }}"
+    __packages_cask_install_options: "{{ ['adopt'] if packages_homebrew_cask_adopt | bool else [] }}"
   tags: [packages, packages_homebrew, packages_mas, packages_upgrade]
 
 # Reihenfolge:

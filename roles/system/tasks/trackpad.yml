@@ -15,14 +15,14 @@
       - com.apple.AppleMultitouchTrackpad
       - com.apple.driver.AppleBluetoothMultitouch.trackpad
     __system_trackpad_settings:
-      - {key: Clicking, type: int, value: "{{ 1 if system_trackpad_tap_to_click else 0 }}"}
+      - {key: Clicking, type: int, value: "{{ 1 if system_trackpad_tap_to_click | bool else 0 }}"}
       - {key: TrackpadThreeFingerDrag, value: "{{ system_trackpad_three_finger_drag }}"}
       - key: TrackpadThreeFingerHorizSwipeGesture
         type: int
-        value: "{{ 0 if system_trackpad_three_finger_drag else 2 }}"
+        value: "{{ 0 if system_trackpad_three_finger_drag | bool else 2 }}"
       - key: TrackpadThreeFingerVertSwipeGesture
         type: int
-        value: "{{ 0 if system_trackpad_three_finger_drag else 2 }}"
+        value: "{{ 0 if system_trackpad_three_finger_drag | bool else 2 }}"
       - {key: TrackpadFourFingerHorizSwipeGesture, type: int, value: 2}
       - {key: TrackpadFourFingerVertSwipeGesture, type: int, value: 2}
 
@@ -34,11 +34,11 @@
     type: "{{ item.type }}"
     value: "{{ item.value }}"
   loop:
-    - {key: com.apple.mouse.tapBehavior, type: int, value: "{{ 1 if system_trackpad_tap_to_click else 0 }}"}
+    - {key: com.apple.mouse.tapBehavior, type: int, value: "{{ 1 if system_trackpad_tap_to_click | bool else 0 }}"}
     - key: com.apple.mouse.tapBehavior
       host: currentHost
       type: int
-      value: "{{ 1 if system_trackpad_tap_to_click else 0 }}"
+      value: "{{ 1 if system_trackpad_tap_to_click | bool else 0 }}"
     - {key: com.apple.swipescrolldirection, type: bool, value: "{{ system_trackpad_natural_scrolling }}"}
     - {key: com.apple.trackpad.scaling, type: float, value: "{{ system_trackpad_tracking_speed }}"}
   loop_control:
