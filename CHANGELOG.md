@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-19)
+
+- Neue Rolle `ssh`: SSH über den Agenten der Bitwarden-App (Schlüssel nur im Tresor), `~/.ssh/config`-Block,
+  `allowed_signers` für die Commit-Signatur, Schlüssel bei GitHub hinterlegen.
+- Rolle `system`: sudo mit Touch ID (`/etc/pam.d/sudo_local`), Schalter `system_sudo_touch_id`.
+
 ## 0.2.0 (2026-12-19)
 
 - Rolle `system`: Finder, Dock, Tastatur, Trackpad, Firewall und Energie; prüft FileVault, Gatekeeper,
