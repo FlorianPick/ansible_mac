@@ -1,9 +1,9 @@
 ---
 - name: Homebrew | Remove casks
   community.general.homebrew_cask:
-    name: "{{ packages_homebrew_casks_absent }}"
+    name: "{{ __packages_casks_absent }}"
     state: absent
-  when: packages_homebrew_casks_absent | length > 0
+  when: __packages_casks_absent | length > 0
 
 - name: Homebrew | Install casks
   community.general.homebrew_cask:

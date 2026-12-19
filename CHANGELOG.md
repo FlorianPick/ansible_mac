@@ -4,6 +4,8 @@
 
 - Rolle `packages`: Colima beim Anmelden starten (`packages_colima_autostart`) über einen eigenen LaunchAgent mit `HOME`
   statt des Homebrew-Dienstes, der unter macOS 27 ohne `$HOME` startet und abbricht.
+- Rollen `packages` und `ssh`: Listen, die nur als Schlüssel ohne Einträge dastehen (YAML `null`), gelten als leer,
+  statt an den argument_specs abzubrechen.
 
 ## 0.4.0 (2026-12-19)
 

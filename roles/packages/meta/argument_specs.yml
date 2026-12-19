@@ -6,47 +6,38 @@ argument_specs:
       packages_homebrew_taps:
         type: list
         elements: str
-        default: []
         description: Homebrew-Taps für alle Hosts.
       packages_homebrew_taps_host:
         type: list
         elements: str
-        default: []
         description: Zusätzliche Taps nur für diesen Host.
       packages_homebrew_formulae:
         type: list
         elements: str
-        default: []
         description: Formulae für alle Hosts.
       packages_homebrew_formulae_host:
         type: list
         elements: str
-        default: []
         description: Zusätzliche Formulae nur für diesen Host.
       packages_homebrew_formulae_absent:
         type: list
         elements: str
-        default: []
         description: Formulae, die entfernt werden.
       packages_homebrew_casks:
         type: list
         elements: str
-        default: []
         description: Casks für alle Hosts.
       packages_homebrew_casks_host:
         type: list
         elements: str
-        default: []
         description: Zusätzliche Casks nur für diesen Host.
       packages_homebrew_casks_absent:
         type: list
         elements: str
-        default: []
         description: Casks, die entfernt werden.
       packages_mas_apps:
         type: list
         elements: dict
-        default: []
         description: App-Store-Apps für alle Hosts.
         options:
           id:
@@ -60,7 +51,6 @@ argument_specs:
       packages_mas_apps_host:
         type: list
         elements: dict
-        default: []
         description: Zusätzliche App-Store-Apps nur für diesen Host.
         options:
           id:
@@ -74,7 +64,6 @@ argument_specs:
       packages_mas_apps_absent:
         type: list
         elements: dict
-        default: []
         description: App-Store-Apps, die entfernt werden.
         options:
           id:

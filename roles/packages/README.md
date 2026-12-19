@@ -6,7 +6,8 @@ Homebrew zuerst; den App Store nur für Apps ohne Cask.
 ## Variablen
 
 Jede Liste gibt es zweimal: ohne Suffix für alle Hosts (`group_vars`) und mit `_host` für einen Host (`host_vars`).
-Die Rolle vereinigt beide. Leere Listen bedeuten: nichts tun.
+Die Rolle vereinigt beide. Leere Listen bedeuten: nichts tun. Eine Liste darf auch nur als Schlüssel ohne Einträge
+dastehen (`packages_homebrew_formulae_absent:`); das gilt als leere Liste.
 
 | Variable | Typ | Standard | Zweck |
 |---|---|---|---|

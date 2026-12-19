@@ -29,7 +29,6 @@ argument_specs:
       ssh_allowed_signers:
         type: list
         elements: str
-        default: []
         description: Öffentliche Signaturschlüssel, deren Commits als gültig gelten.
       ssh_github_register:
         type: bool

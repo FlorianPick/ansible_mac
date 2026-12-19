@@ -1,10 +1,19 @@
 ---
+# Eine Liste, die nur als Schlüssel ohne Einträge dasteht (YAML: null), gilt als leer: default([], true).
 - name: Merge common and host-specific package lists
   ansible.builtin.set_fact:
-    __packages_taps: "{{ (packages_homebrew_taps + packages_homebrew_taps_host) | unique }}"
-    __packages_formulae: "{{ (packages_homebrew_formulae + packages_homebrew_formulae_host) | unique }}"
-    __packages_casks: "{{ (packages_homebrew_casks + packages_homebrew_casks_host) | unique }}"
-    __packages_mas_apps: "{{ (packages_mas_apps + packages_mas_apps_host) | unique }}"
+    __packages_taps: >-
+      {{ (packages_homebrew_taps | default([], true) + packages_homebrew_taps_host | default([], true)) | unique }}
+    __packages_formulae: >-
+      {{ (packages_homebrew_formulae | default([], true)
+          + packages_homebrew_formulae_host | default([], true)) | unique }}
+    __packages_formulae_absent: "{{ packages_homebrew_formulae_absent | default([], true) }}"
+    __packages_casks: >-
+      {{ (packages_homebrew_casks | default([], true) + packages_homebrew_casks_host | default([], true)) | unique }}
+    __packages_casks_absent: "{{ packages_homebrew_casks_absent | default([], true) }}"
+    __packages_mas_apps: >-
+      {{ (packages_mas_apps | default([], true) + packages_mas_apps_host | default([], true)) | unique }}
+    __packages_mas_apps_absent: "{{ packages_mas_apps_absent | default([], true) }}"
     __packages_cask_install_options: "{{ ['adopt'] if packages_homebrew_cask_adopt | bool else [] }}"
   tags: [packages, packages_homebrew, packages_mas, packages_upgrade]
 

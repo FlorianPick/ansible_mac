@@ -31,9 +31,9 @@
 
 - name: Homebrew | Remove formulae
   community.general.homebrew:
-    name: "{{ packages_homebrew_formulae_absent }}"
+    name: "{{ __packages_formulae_absent }}"
     state: absent
-  when: packages_homebrew_formulae_absent | length > 0
+  when: __packages_formulae_absent | length > 0
 
 # Im Check-Modus wird ein neuer Tap weder hinzugefügt noch vertraut; Formulae daraus sind dann unbekannt.
 - name: Homebrew | Install formulae

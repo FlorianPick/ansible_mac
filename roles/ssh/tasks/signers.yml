@@ -4,14 +4,14 @@
     path: "{{ __ssh_home }}/.config/git"
     state: directory
     mode: "0755"
-  when: ssh_allowed_signers | length > 0
+  when: ssh_allowed_signers | default([], true) | length > 0
 
 - name: Signers | Write allowed_signers
   ansible.builtin.copy:
     dest: "{{ __ssh_home }}/.config/git/allowed_signers"
     mode: "0644"
     content: |
-      {% for key in ssh_allowed_signers %}
+      {% for key in ssh_allowed_signers | default([], true) %}
       {{ ssh_git_principal }} namespaces="git" {{ key | trim }}
       {% endfor %}
-  when: ssh_allowed_signers | length > 0
+  when: ssh_allowed_signers | default([], true) | length > 0

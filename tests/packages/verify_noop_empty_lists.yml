@@ -1,0 +1,20 @@
+---
+# Eine Liste, die in group_vars/host_vars nur als Schlüssel ohne Einträge steht (YAML: null),
+# gilt als leer: kein Abbruch durch argument_specs, nichts ändern (Makefile prüft changed=0).
+- name: Verify packages role accepts empty (null) lists
+  hosts: localhost
+  gather_facts: false
+  vars:
+    packages_homebrew_taps:
+    packages_homebrew_taps_host:
+    packages_homebrew_formulae:
+    packages_homebrew_formulae_host:
+    packages_homebrew_formulae_absent:
+    packages_homebrew_casks:
+    packages_homebrew_casks_host:
+    packages_homebrew_casks_absent:
+    packages_mas_apps:
+    packages_mas_apps_host:
+    packages_mas_apps_absent:
+  roles:
+    - role: florianpick0.ansible_mac.packages

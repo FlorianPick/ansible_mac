@@ -7,10 +7,10 @@
 # und der nächste Lauf würde sie wieder löschen.
 - name: Mas | Remove apps
   community.general.mas:
-    id: "{{ packages_mas_apps_absent | map(attribute='id') | list }}"
+    id: "{{ __packages_mas_apps_absent | map(attribute='id') | list }}"
     state: absent
   become: true
-  when: packages_mas_apps_absent | length > 0
+  when: __packages_mas_apps_absent | length > 0
 
 - name: Mas | Install apps
   when: __packages_mas_apps | length > 0
