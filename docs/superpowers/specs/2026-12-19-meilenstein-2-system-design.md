@@ -1,6 +1,6 @@
 # Meilenstein 2: Rolle `system` (Systemeinstellungen)
 
-Status: **zur Freigabe** (alle Bereiche entschieden, nur eigene Tastenkürzel folgen später).
+Status: **freigegeben (Florian, 2026-12-19)**, eigene Tastenkürzel folgen später.
 Übergeordnetes Design: `2026-12-19-mac-setup-design.md`.
 
 ## Ziel
