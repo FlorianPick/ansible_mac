@@ -1,0 +1,14 @@
+---
+# Läuft mit --check (Makefile), denn ansible_check_mode spiegelt nur den CLI-Schalter.
+# Check-Modus darf nicht scheitern, wenn eine Formula aus einem Tap kommt, der erst in diesem Lauf
+# hinzugefügt würde (im Check-Modus wird der Tap nicht wirklich hinzugefügt).
+- name: Verify check mode tolerates formulae from a not yet added tap
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role with a formula from an untapped tap
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.packages
+      vars:
+        packages_homebrew_taps: [hashicorp/tap]
+        packages_homebrew_formulae: [hashicorp/tap/terraform]
