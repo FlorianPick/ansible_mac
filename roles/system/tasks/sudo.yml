@@ -1,0 +1,24 @@
+---
+# sudo mit Touch ID: /etc/pam.d/sudo_local übersteht macOS-Updates (Vorlage: /etc/pam.d/sudo_local.template).
+# Ansible braucht dafür become_flags ohne -n (siehe README).
+- name: Sudo | Manage Touch ID for sudo
+  ansible.builtin.copy:
+    dest: /etc/pam.d/sudo_local
+    content: |
+      # sudo_local: local config file which survives system update and is included for sudo
+      # uncomment following line to enable Touch ID for sudo
+      auth       sufficient     pam_tid.so
+    owner: root
+    group: wheel
+    mode: "0644"
+  become: true
+  when: system_sudo_touch_id | bool
+  tags: [system_privileged]
+
+- name: Sudo | Remove Touch ID for sudo
+  ansible.builtin.file:
+    path: /etc/pam.d/sudo_local
+    state: absent
+  become: true
+  when: not system_sudo_touch_id | bool
+  tags: [system_privileged]

@@ -54,6 +54,8 @@ system_trackpad_natural_scrolling: true
 system_trackpad_tracking_speed: 2.25
 
 # Sicherheit
+# sudo mit Touch ID bestätigen (/etc/pam.d/sudo_local)
+system_sudo_touch_id: true
 # Firewall: true an, false aus, null nicht anfassen
 system_firewall_enabled: null
 system_firewall_stealth: true

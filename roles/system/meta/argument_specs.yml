@@ -154,6 +154,10 @@ argument_specs:
         type: float
         default: 2.25
         description: "Zeigergeschwindigkeit 0.0 … 3.0."
+      system_sudo_touch_id:
+        type: bool
+        default: true
+        description: "sudo mit Touch ID bestätigen (/etc/pam.d/sudo_local)."
       system_firewall_enabled:
         type: bool
         description: "Firewall an (true), aus (false) oder nicht anfassen (null)."

@@ -1,6 +1,6 @@
 # Meilenstein 3: Geheimnisse (Bitwarden, Touch ID, SSH)
 
-Status: **zur Freigabe**. Übergeordnetes Design: `2026-12-19-mac-setup-design.md` (dort Zeile „3 Geheimnisse“).
+Status: **freigegeben (Florian, 2026-12-19)**. Übergeordnetes Design: `2026-12-19-mac-setup-design.md` (dort Zeile „3 Geheimnisse“).
 
 ## Ziel
 

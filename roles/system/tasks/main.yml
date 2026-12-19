@@ -1,4 +1,8 @@
 ---
+- name: Sudo with Touch ID
+  ansible.builtin.import_tasks: sudo.yml
+  tags: [system, system_sudo]
+
 - name: Finder
   ansible.builtin.import_tasks: finder.yml
   tags: [system, system_finder]

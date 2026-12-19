@@ -28,9 +28,22 @@ Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`
 - **Firewall:** `system_firewall_enabled` ist standardmäßig `null` (nicht anfassen); `true`/`false` schaltet.
 - **Trackpad und Tastatur** wirken in manchen Apps erst nach dem Ab- und Anmelden.
 
+## sudo mit Touch ID
+
+`system_sudo_touch_id: true` schreibt `/etc/pam.d/sudo_local` mit `pam_tid.so`. Damit Ansible statt nach dem
+Passwort nach dem Finger fragt, im Playbook-Repo `ansible.cfg`:
+
+```ini
+[privilege_escalation]
+become_ask_pass = False
+become_flags = -H -S
+```
+
+Ohne `-n` darf sudo nachfragen (Touch ID). Der erste Lauf auf einem frischen Mac braucht noch `-K`.
+
 ## Tags
 
-`system`, `system_finder`, `system_dock`, `system_keyboard`, `system_trackpad`, `system_security`,
+`system`, `system_sudo`, `system_finder`, `system_dock`, `system_keyboard`, `system_trackpad`, `system_security`,
 `system_energy`, `system_privileged`.
 
 ## Nicht automatisierbar
