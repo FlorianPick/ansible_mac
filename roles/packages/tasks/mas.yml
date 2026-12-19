@@ -1,0 +1,5 @@
+---
+# App-Store-Apps folgen in Task 3.
+- name: Mas | Initialize failure flag
+  ansible.builtin.set_fact:
+    __packages_mas_failed: false

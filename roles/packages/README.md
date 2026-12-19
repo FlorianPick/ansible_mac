@@ -1,0 +1,46 @@
+# Rolle `florianpick0.ansible_mac.packages`
+
+Installiert Homebrew-Taps, -Formulae und -Casks sowie App-Store-Apps (`mas`) auf macOS.
+Homebrew zuerst; den App Store nur für Apps ohne Cask.
+
+## Variablen
+
+Jede Liste gibt es zweimal: ohne Suffix für alle Hosts (`group_vars`) und mit `_host` für einen Host (`host_vars`).
+Die Rolle vereinigt beide. Leere Listen bedeuten: nichts tun.
+
+| Variable | Typ | Standard | Zweck |
+|---|---|---|---|
+| `packages_homebrew_taps`, `…_host` | Liste | `[]` | Taps |
+| `packages_homebrew_formulae`, `…_host` | Liste | `[]` | Formulae |
+| `packages_homebrew_formulae_absent` | Liste | `[]` | Formulae entfernen |
+| `packages_homebrew_casks`, `…_host` | Liste | `[]` | Casks |
+| `packages_homebrew_casks_absent` | Liste | `[]` | Casks entfernen |
+| `packages_homebrew_cask_adopt` | bool | `true` | vorhandene Apps per `brew --adopt` übernehmen |
+| `packages_mas_apps`, `…_host` | Liste `{id, name}` | `[]` | App-Store-Apps |
+| `packages_mas_apps_absent` | Liste `{id, name}` | `[]` | App-Store-Apps entfernen |
+| `packages_upgrade` | bool | `false` | alles aktualisieren |
+
+## Beispiel
+
+```yaml
+# group_vars/macs/packages.yml
+packages_homebrew_taps: [hashicorp/tap]
+packages_homebrew_formulae: [gh, hashicorp/tap/terraform]
+packages_homebrew_casks: [ghostty, visual-studio-code]
+packages_mas_apps:
+  - {id: 1352778147, name: Bitwarden}
+```
+
+```yaml
+- hosts: macs
+  roles:
+    - florianpick0.ansible_mac.packages
+```
+
+## Verhalten
+
+- **Idempotent:** Pakete werden mit `state: present` installiert, ein zweiter Lauf meldet `changed=0`.
+- **Reihenfolge:** App-Store-Apps werden vor den Casks bearbeitet, damit eine App, die vom App Store zu einem Cask
+  umzieht, nicht doppelt in `/Applications` liegt.
+- **Upgrade** nur ausdrücklich: `ansible-playbook site.yml -e packages_upgrade=true --tags packages_upgrade`.
+- **Tags:** `packages`, `packages_homebrew`, `packages_mas`, `packages_upgrade`.

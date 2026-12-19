@@ -1,0 +1,7 @@
+---
+# Ohne Variablen darf die Rolle nichts ändern (Makefile prüft changed=0).
+- name: Verify packages role is a no-op without variables
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - role: florianpick0.ansible_mac.packages

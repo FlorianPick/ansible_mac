@@ -1,0 +1,21 @@
+---
+- name: Verify argument_specs rejects a dict instead of a list
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run role with invalid packages_homebrew_casks
+      block:
+        - name: Include role with a dict value
+          ansible.builtin.include_role:
+            name: florianpick0.ansible_mac.packages
+          vars:
+            packages_homebrew_casks: {name: ghostty}
+      rescue:
+        - name: Remember the expected failure
+          ansible.builtin.set_fact:
+            __test_failed: "{{ 'argument_errors' in ansible_failed_result }}"
+
+    - name: Assert the role refused the dict
+      ansible.builtin.assert:
+        that: __test_failed | default(false)
+        fail_msg: "argument_specs hat ein Dict statt einer Liste akzeptiert"

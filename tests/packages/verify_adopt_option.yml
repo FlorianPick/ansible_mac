@@ -1,0 +1,31 @@
+---
+- name: Verify casks are installed with --adopt by default
+  hosts: localhost
+  gather_facts: false
+  check_mode: true
+  tasks:
+    - name: Include role with one cask in check mode
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.packages
+      vars:
+        packages_homebrew_casks: [ghostty]
+
+    - name: Assert install_options contains adopt
+      ansible.builtin.assert:
+        that: __packages_cask_install_options == ['adopt']
+
+- name: Verify adopt can be switched off
+  hosts: localhost
+  gather_facts: false
+  check_mode: true
+  tasks:
+    - name: Include role with adopt disabled
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.packages
+      vars:
+        packages_homebrew_casks: [ghostty]
+        packages_homebrew_cask_adopt: false
+
+    - name: Assert install_options is empty
+      ansible.builtin.assert:
+        that: __packages_cask_install_options == []

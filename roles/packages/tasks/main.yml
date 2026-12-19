@@ -1,0 +1,19 @@
+---
+- name: Merge common and host-specific package lists
+  ansible.builtin.set_fact:
+    __packages_taps: "{{ (packages_homebrew_taps + packages_homebrew_taps_host) | unique }}"
+    __packages_formulae: "{{ (packages_homebrew_formulae + packages_homebrew_formulae_host) | unique }}"
+    __packages_casks: "{{ (packages_homebrew_casks + packages_homebrew_casks_host) | unique }}"
+    __packages_mas_apps: "{{ (packages_mas_apps + packages_mas_apps_host) | unique }}"
+    __packages_cask_install_options: "{{ ['adopt'] if packages_homebrew_cask_adopt else [] }}"
+  tags: [packages, packages_homebrew, packages_mas, packages_upgrade]
+
+# App Store zuerst: Apps, die von dort zu einem Cask umziehen (z. B. Telegram), müssen weg sein,
+# bevor der Cask dieselbe App nach /Applications legt.
+- name: Manage App Store apps
+  ansible.builtin.import_tasks: mas.yml
+  tags: [packages, packages_mas]
+
+- name: Manage Homebrew packages
+  ansible.builtin.import_tasks: homebrew.yml
+  tags: [packages, packages_homebrew]

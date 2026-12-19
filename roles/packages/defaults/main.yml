@@ -1,0 +1,28 @@
+---
+# Gemeinsame Listen (group_vars) und host-spezifische Ergänzungen (host_vars, Suffix _host) werden vereinigt.
+# Leere Listen bedeuten: nichts tun.
+
+# Homebrew-Taps, z. B. hashicorp/tap
+packages_homebrew_taps: []
+packages_homebrew_taps_host: []
+
+# Homebrew-Formulae (Kommandozeilenprogramme)
+packages_homebrew_formulae: []
+packages_homebrew_formulae_host: []
+packages_homebrew_formulae_absent: []
+
+# Homebrew-Casks (Apps, Schriften)
+packages_homebrew_casks: []
+packages_homebrew_casks_host: []
+packages_homebrew_casks_absent: []
+
+# Fremd installierte Apps beim Cask-Install übernehmen (brew --adopt) statt mit "already an App" abzubrechen
+packages_homebrew_cask_adopt: true
+
+# App-Store-Apps (nur, wenn es keinen Cask gibt): Liste von {id: <int>, name: <str>}
+packages_mas_apps: []
+packages_mas_apps_host: []
+packages_mas_apps_absent: []
+
+# Alles aktualisieren (brew upgrade). Nur gezielt: -e packages_upgrade=true --tags packages_upgrade
+packages_upgrade: false
