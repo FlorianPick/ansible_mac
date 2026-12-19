@@ -1,0 +1,32 @@
+---
+# Frischer Testordner mit lokalem Dotfiles-Repo (statt GitHub). Läuft auch im Check-Modus echt.
+- name: Remove old test folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: ["{{ __test_home }}", "{{ __test_repo }}"]
+  check_mode: false
+
+- name: Create test repo folder
+  ansible.builtin.file:
+    path: "{{ __test_repo }}"
+    state: directory
+    mode: "0755"
+  check_mode: false
+
+- name: Write a dotfile into the test repo
+  ansible.builtin.copy:
+    dest: "{{ __test_repo }}/dot_testrc"
+    content: "eins\n"
+    mode: "0644"
+  check_mode: false
+
+# Das git-Modul kann nicht committen.
+- name: Commit the test repo  # noqa: command-instead-of-module
+  ansible.builtin.shell: >-
+    git init -q -b main && git add . &&
+    git -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit -qm init
+  args:
+    chdir: "{{ __test_repo }}"
+  changed_when: true
+  check_mode: false

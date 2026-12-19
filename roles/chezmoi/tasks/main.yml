@@ -1,0 +1,5 @@
+---
+- name: Dotfiles
+  ansible.builtin.import_tasks: dotfiles.yml
+  when: chezmoi_repo | length > 0
+  tags: [chezmoi]

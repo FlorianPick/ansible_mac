@@ -1,0 +1,64 @@
+---
+# chezmoi kommt über die Rolle packages.
+- name: Chezmoi | Check that chezmoi is installed
+  ansible.builtin.command: chezmoi --version
+  register: __chezmoi_version
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Chezmoi | Fail if chezmoi is missing
+  ansible.builtin.assert:
+    that: __chezmoi_version.rc == 0
+    fail_msg: >-
+      chezmoi fehlt. Es kommt über die Rolle packages (packages_homebrew_formulae),
+      bitte zuerst sie laufen lassen.
+    quiet: true
+
+# Erster Lauf: Repo nach ~/.local/share/chezmoi klonen, noch nichts anwenden.
+- name: Chezmoi | Clone the dotfiles repo
+  ansible.builtin.command:
+    cmd: chezmoi init {{ chezmoi_repo | quote }}
+    creates: "{{ __chezmoi_source }}"
+  environment: "{{ __chezmoi_env }}"
+  register: __chezmoi_init
+
+# Im Check-Modus auf einem frischen Mac gibt es noch keine Quelle: dann nur melden.
+- name: Chezmoi | Skip the rest in check mode until the repo is cloned
+  ansible.builtin.meta: end_role
+  when: ansible_check_mode and __chezmoi_init is changed
+
+# Im Check-Modus nicht holen: das würde die Quelle ändern.
+- name: Chezmoi | Pull new commits
+  ansible.builtin.command: chezmoi git pull -- --ff-only
+  environment: "{{ __chezmoi_env }}"
+  register: __chezmoi_pull
+  changed_when: "'Already up to date' not in __chezmoi_pull.stdout"
+  when: chezmoi_update | bool and not ansible_check_mode and __chezmoi_init is not changed
+
+# Zwei Spalten je Datei: die erste zeigt, was sich seit dem letzten Schreiben durch chezmoi am Ziel geändert hat
+# (lokale Änderung), die zweite, was apply tun würde. Leer = alles aktuell.
+- name: Chezmoi | Read status
+  ansible.builtin.command: chezmoi status
+  environment: "{{ __chezmoi_env }}"
+  register: __chezmoi_status
+  changed_when: false
+  check_mode: false
+
+# Eine lokal geänderte Datei würde apply nachfragen lassen (ohne Terminal: Abbruch). Lieber vorher klar abbrechen.
+- name: Chezmoi | Stop if dotfiles were changed locally
+  ansible.builtin.assert:
+    that: __chezmoi_local | length == 0
+    fail_msg: >-
+      Lokal geändert: {{ __chezmoi_local | join(', ') }}. Bitte von Hand ansehen und übernehmen:
+      `chezmoi diff`, dann `chezmoi apply` (überschreibt) oder `chezmoi add <datei>` (behält die lokale Fassung).
+    quiet: true
+  vars:
+    __chezmoi_local: >-
+      {{ __chezmoi_status.stdout_lines | reject('match', '^ ') | map('regex_replace', '^..\s*', '~/') | list }}
+
+- name: Chezmoi | Apply dotfiles
+  ansible.builtin.command: chezmoi apply --no-tty
+  environment: "{{ __chezmoi_env }}"
+  changed_when: true
+  when: __chezmoi_status.stdout_lines | length > 0

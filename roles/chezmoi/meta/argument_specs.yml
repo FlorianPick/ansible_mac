@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Dotfiles mit chezmoi holen und anwenden
+    options:
+      chezmoi_repo:
+        type: str
+        default: ""
+        description: Dotfiles-Repo für `chezmoi init`, z. B. FlorianPick/my_dotfiles. Leer = nichts tun.
+      chezmoi_update:
+        type: bool
+        default: true
+        description: Vor dem Anwenden neue Commits holen (`chezmoi git pull -- --ff-only`).
+      chezmoi_home:
+        type: str
+        default: ""
+        description: Benutzerordner; leer = der des angemeldeten Benutzers.

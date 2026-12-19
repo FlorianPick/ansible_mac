@@ -1,0 +1,27 @@
+---
+# Erster Lauf: klont das Test-Repo und schreibt die Dotfiles in einen Test-Benutzerordner.
+- name: Verify the chezmoi role clones and applies dotfiles
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/chezmoihome"
+    __test_repo: "{{ playbook_dir }}/../output/chezmoirepo"
+  tasks:
+    - name: Set up test repo
+      ansible.builtin.import_tasks: setup.yml
+
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars:
+        chezmoi_repo: "file://{{ __test_repo }}"
+        chezmoi_home: "{{ __test_home }}"
+
+    - name: Read the written dotfile
+      ansible.builtin.slurp:
+        path: "{{ __test_home }}/.testrc"
+      register: __test_file
+
+    - name: Assert dotfile content
+      ansible.builtin.assert:
+        that: (__test_file.content | b64decode) == "eins\n"

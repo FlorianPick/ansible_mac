@@ -1,0 +1,71 @@
+---
+# Nach verify_noop_files: neuer Commit wird geholt und angewendet; eine lokal geänderte Datei bricht ab.
+- name: Verify the chezmoi role pulls and stops on local changes
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/chezmoihome"
+    __test_repo: "{{ playbook_dir }}/../output/chezmoirepo"
+    __test_role_vars: &role_vars
+      chezmoi_repo: "file://{{ __test_repo }}"
+      chezmoi_home: "{{ __test_home }}"
+  tasks:
+    - name: Change the dotfile in the test repo
+      ansible.builtin.copy:
+        dest: "{{ __test_repo }}/dot_testrc"
+        content: "zwei\n"
+        mode: "0644"
+
+    # Das git-Modul kann nicht committen.
+    - name: Commit the change  # noqa: command-instead-of-module
+      ansible.builtin.command: >-
+        git -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit -qam zwei
+      args:
+        chdir: "{{ __test_repo }}"
+      changed_when: true
+
+    - name: Include role (pull and apply)
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars: *role_vars
+
+    - name: Read the updated dotfile
+      ansible.builtin.slurp:
+        path: "{{ __test_home }}/.testrc"
+      register: __test_updated
+
+    - name: Assert the new commit was applied
+      ansible.builtin.assert:
+        that: (__test_updated.content | b64decode) == "zwei\n"
+
+    - name: Change the dotfile locally
+      ansible.builtin.copy:
+        dest: "{{ __test_home }}/.testrc"
+        content: "lokal\n"
+        mode: "0644"
+
+    - name: Run the role with a local change
+      block:
+        - name: Include role (must stop)
+          ansible.builtin.include_role:
+            name: florianpick0.ansible_mac.chezmoi
+          vars: *role_vars
+
+        - name: Fail if the role did not stop
+          ansible.builtin.fail:
+            msg: Die Rolle hätte bei der lokalen Änderung abbrechen müssen.
+      rescue:
+        - name: Assert the role named the changed file
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name is search('Stop if dotfiles were changed locally')
+              - ansible_failed_result.msg is search('~/.testrc')
+
+    - name: Read the dotfile again
+      ansible.builtin.slurp:
+        path: "{{ __test_home }}/.testrc"
+      register: __test_local
+
+    - name: Assert the local change was kept
+      ansible.builtin.assert:
+        that: (__test_local.content | b64decode) == "lokal\n"

@@ -2,6 +2,9 @@
 
 ## 0.5.0 (2026-12-19)
 
+- Neue Rolle `chezmoi`: holt die Dotfiles (`chezmoi_repo`, beim ersten Lauf `chezmoi init`, danach
+  `chezmoi git pull --ff-only`) und wendet sie nur an, wenn `chezmoi status` Abweichungen zeigt. Bei lokal geänderten
+  Dateien bricht sie mit den Dateinamen ab, statt zu überschreiben.
 - Rolle `desktop` heißt jetzt `browser`, die Variable `desktop_default_browser` heißt `browser_default`, die Tags
   `browser` und `browser_default`. Grund: `desktop` ist jetzt der Gerätetyp des Mac mini (Gegenstück zu `laptop`).
 - Rolle `packages`: Colima beim Anmelden starten (`packages_colima_autostart`) über einen eigenen LaunchAgent mit `HOME`

@@ -1,0 +1,27 @@
+---
+# Läuft mit --check (Makefile): auf einem frischen Mac nichts klonen und nichts schreiben.
+- name: Verify the chezmoi role changes nothing in check mode
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/chezmoihome"
+    __test_repo: "{{ playbook_dir }}/../output/chezmoirepo"
+  tasks:
+    - name: Set up test repo
+      ansible.builtin.import_tasks: setup.yml
+
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars:
+        chezmoi_repo: "file://{{ __test_repo }}"
+        chezmoi_home: "{{ __test_home }}"
+
+    - name: Check that nothing was written
+      ansible.builtin.stat:
+        path: "{{ __test_home }}"
+      register: __test_stat
+
+    - name: Assert the test folder is still missing
+      ansible.builtin.assert:
+        that: not __test_stat.stat.exists

@@ -1,0 +1,15 @@
+---
+# Zweiter Lauf nach verify_files: darf nichts ändern (Makefile prüft changed=0).
+- name: Verify a second chezmoi run changes nothing
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/chezmoihome"
+    __test_repo: "{{ playbook_dir }}/../output/chezmoirepo"
+  tasks:
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars:
+        chezmoi_repo: "file://{{ __test_repo }}"
+        chezmoi_home: "{{ __test_home }}"
