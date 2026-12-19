@@ -1,0 +1,11 @@
+---
+argument_specs:
+  main:
+    short_description: Arbeitsplatz einrichten (Standardbrowser)
+    options:
+      desktop_default_browser:
+        type: str
+        default: ""
+        description: >-
+          Standardbrowser als Name aus der Liste von `defaultbrowser`, z. B. browser für Brave.
+          Leer = nichts tun.

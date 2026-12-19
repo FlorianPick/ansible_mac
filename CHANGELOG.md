@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (2026-12-19)
+
+- Rolle `system`: Theme mit Dunkelmodus (`system_appearance_dark`), Akzentfarbe (`system_accent_color`) und
+  Hintergrundbild (`system_wallpaper_url`, `system_wallpaper_name`). Das Bild wird nach `/Library/Desktop Pictures`
+  geladen und von Hand für alle Spaces ausgewählt.
+
 ## 0.3.0 (2026-12-19)
 
 - Neue Rolle `ssh`: SSH über den Agenten der Bitwarden-App (Schlüssel nur im Tresor), `~/.ssh/config`-Block,

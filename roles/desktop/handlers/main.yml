@@ -1,0 +1,6 @@
+---
+- name: Remind to confirm the default browser dialog
+  ansible.builtin.debug:
+    msg: >-
+      macOS hat einen Dialog zum Standardbrowser geöffnet. Bitte den neuen Browser bestätigen
+      (bei Brave: „Brave verwenden“), sonst bleibt der alte Standard.

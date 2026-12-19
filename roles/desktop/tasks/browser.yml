@@ -1,0 +1,37 @@
+---
+# macOS lässt den Standardbrowser nur mit Bestätigung wechseln: `defaultbrowser` öffnet einen Dialog
+# („… verwenden“ / „Safari weiter verwenden“). Erst der Klick setzt ihn. Die Rolle fragt deshalb vorher ab
+# und ruft `defaultbrowser` nur auf, wenn ein anderer Browser Standard ist. So bleibt jeder weitere Lauf ruhig.
+- name: Browser | Install defaultbrowser
+  community.general.homebrew:
+    name: defaultbrowser
+    state: present
+  register: __desktop_defaultbrowser_install
+
+# Im Check-Modus auf einem frischen Mac ist defaultbrowser noch nicht da: dann nur melden, nicht abfragen.
+- name: Browser | Skip the rest in check mode until defaultbrowser is installed
+  ansible.builtin.meta: end_role
+  when: ansible_check_mode and __desktop_defaultbrowser_install is changed
+
+- name: Browser | Read current default browser
+  ansible.builtin.command: defaultbrowser
+  register: __desktop_browsers
+  changed_when: false
+  check_mode: false
+
+# Ausgabe: eine Zeile pro Browser, der aktuelle mit „* “ davor.
+- name: Browser | Check that the browser is installed
+  ansible.builtin.assert:
+    that: desktop_default_browser in __desktop_browser_names
+    fail_msg: >-
+      {{ desktop_default_browser }} fehlt in der Liste von defaultbrowser ({{ __desktop_browser_names | join(', ') }}).
+      Ist der Browser installiert und einmal gestartet worden?
+    quiet: true
+  vars:
+    __desktop_browser_names: "{{ __desktop_browsers.stdout_lines | map('regex_replace', '^[*\\s]+', '') | list }}"
+
+- name: Browser | Set default browser (macOS asks for confirmation)
+  ansible.builtin.command: defaultbrowser {{ desktop_default_browser | quote }}
+  when: ('* ' ~ desktop_default_browser) not in (__desktop_browsers.stdout_lines | map('trim') | list)
+  changed_when: true
+  notify: Remind to confirm the default browser dialog
