@@ -1,6 +1,6 @@
 # Meilenstein 2: Rolle `system` (Systemeinstellungen)
 
-Status: **Entwurf, Brainstorming läuft** (Finder, Dock, Tastatur entschieden).
+Status: **Entwurf, Brainstorming läuft** (Finder, Dock, Tastatur, Trackpad entschieden).
 Übergeordnetes Design: `2026-12-19-mac-setup-design.md`.
 
 ## Ziel
@@ -16,7 +16,7 @@ setzt. Die Rolle `system` setzt Einstellungen per `community.general.osx_default
 | Dock | entschieden |
 | Tastatur | entschieden |
 | Eigene Tastenkürzel | später, Florian meldet sich |
-| Trackpad | offen |
+| Trackpad | entschieden |
 | Sicherheit | offen |
 | Energie | offen |
 
@@ -62,3 +62,11 @@ Florian nutzt das Dock nicht, sondern Spotlight bzw. Alfred.
 - Tastaturnavigation an: Tab springt durch alle Bedienelemente.
 - Layout Deutsch und fn-/Globus-Taste unverändert.
 - Eigene Tastenkürzel: später (Florian meldet sich), Zusammenspiel mit Alfred dann klären.
+
+## Trackpad (entschieden)
+
+- Tippen zum Klicken an (eingebautes und Bluetooth-Trackpad).
+- Ziehen mit drei Fingern an; Mission-Control-Gesten wandern damit auf vier Finger.
+- Scrollrichtung „natürlich“ bleibt.
+- Zeigergeschwindigkeit etwa 75 % des Reglers (`com.apple.trackpad.scaling`), auf beiden Macs.
+- Klickstärke mittel und Force Click unverändert.
