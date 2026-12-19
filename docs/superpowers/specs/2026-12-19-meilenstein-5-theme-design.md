@@ -42,7 +42,7 @@ weiß subtext0/text; helle Varianten gleich), Cursor rosewater, Auswahl surface2
 | Rolle `system`, neue Task-Datei `appearance.yml` | `AppleInterfaceStyle Dark`, automatisch aus, `AppleAccentColor 5` (Violett) + passende Hervorhebung; Hintergrundbild mit `desktoppr` auf allen Bildschirmen |
 
 Hintergrundbild: Variable `system_wallpaper_url` (Standard leer = nicht anfassen). Akzentfarbe `system_accent_color` leer = nicht anfassen (Entscheidung beim Bau: leer statt null wegen argument_specs-choices). In `mac_setup`:
-`https://gitlab.com/dwt1/wallpapers/-/raw/master/0257.jpg`. Die Rolle lädt es nach
+`https://gitlab.com/dwt1/wallpapers/-/raw/master/0257.jpg`. Die Rolle lädt es (Entscheidung nach Test: nach `/Library/Desktop Pictures`, Auswahl + „Auf allen Spaces anzeigen“ von Hand; desktoppr entfernt, setzt nur den aktiven Space) nach
 `~/Pictures/Wallpaper/` (nur wenn noch nicht da) und setzt es nur, wenn `desktoppr` ein anderes Bild meldet.
 Das Bild selbst kommt in kein Repo (Urheberrecht laut Sammlung unklar; privater Gebrauch).
 

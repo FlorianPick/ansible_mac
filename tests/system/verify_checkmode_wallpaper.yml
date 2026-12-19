@@ -10,5 +10,7 @@
       vars:
         system_wallpaper_url: "file://{{ playbook_dir }}/inventory.yml"
         system_wallpaper_dir: "{{ playbook_dir }}/../output/fehlt-noch"
+        system_wallpaper_name: Polarlicht.jpg
+        system_wallpaper_become: false
         system_restart_apps: false
       tags: [always]

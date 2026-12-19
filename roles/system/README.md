@@ -32,9 +32,10 @@ Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`
 
 - `system_appearance_dark: true`: immer dunkel, automatischer Wechsel aus.
 - `system_accent_color`: Akzentfarbe (z. B. `purple`), leer = nicht anfassen.
-- `system_wallpaper_url`: Hintergrundbild (https:// oder file://). Wird einmal nach `~/Pictures/Wallpaper` geladen
-  und mit [desktoppr](https://github.com/scriptingosx/desktoppr) auf allen Bildschirmen gesetzt (ohne
-  AppleScript, also ohne Automations-Freigabe). Die Rolle installiert desktoppr selbst (Homebrew-Cask).
+- `system_wallpaper_url`: Hintergrundbild (https:// oder file://). Wird einmal nach `/Library/Desktop Pictures`
+  geladen (mit sudo, Name über `system_wallpaper_name`). **Von Hand, einmal pro Mac:** Systemeinstellungen →
+  Hintergrundbild → das Bild auswählen und „Auf allen Spaces anzeigen“ einschalten. Ein Programm kann das Bild
+  nur auf dem aktiven Schreibtisch setzen, nicht für alle Spaces.
 
 Dunkelmodus und Akzentfarbe greifen in manchen Apps erst nach Ab- und Anmelden.
 
@@ -53,7 +54,7 @@ Ohne `-n` darf sudo nachfragen (Touch ID). Der erste Lauf auf einem frischen Mac
 
 ## Tags
 
-`system`, `system_sudo`, `system_appearance_all` (darin `system_appearance`, `system_wallpaper_download`, `system_wallpaper_set`), `system_finder`, `system_dock`, `system_keyboard`, `system_trackpad`, `system_security`,
+`system`, `system_sudo`, `system_appearance_all` (darin `system_appearance`, `system_wallpaper_download`), `system_finder`, `system_dock`, `system_keyboard`, `system_trackpad`, `system_security`,
 `system_energy`, `system_privileged`.
 
 ## Nicht automatisierbar

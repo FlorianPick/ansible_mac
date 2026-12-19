@@ -21,12 +21,14 @@
       vars:
         system_wallpaper_url: "file://{{ __test_src }}"
         system_wallpaper_dir: "{{ __test_dir }}"
+        system_wallpaper_name: Polarlicht.jpg
+        system_wallpaper_become: false
         system_restart_apps: false
       tags: [always]
 
     - name: Look at the downloaded file
       ansible.builtin.stat:
-        path: "{{ __test_dir }}/wallpaper-src.jpg"
+        path: "{{ __test_dir }}/Polarlicht.jpg"
       register: __test_file
       tags: [always]
 

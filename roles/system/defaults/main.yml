@@ -57,10 +57,15 @@ system_trackpad_tracking_speed: 2.25
 system_appearance_dark: true
 # Akzentfarbe: graphite, red, orange, yellow, green, blue, purple, pink; leer = nicht anfassen
 system_accent_color: ""
-# Hintergrundbild: URL (https:// oder file://); leer = nicht anfassen. Gesetzt mit desktoppr
+# Hintergrundbild: URL (https:// oder file://); leer = nicht anfassen. Wird nur bereitgestellt,
+# auswählen in den Systemeinstellungen (siehe README)
 system_wallpaper_url: ""
-# Wohin das Bild geladen wird; leer = ~/Pictures/Wallpaper
-system_wallpaper_dir: ""
+# Ordner, aus dem die Systemeinstellungen Bilder anbieten
+system_wallpaper_dir: /Library/Desktop Pictures
+# Dateiname dort; leer = Name aus der URL
+system_wallpaper_name: ""
+# Ordner gehört root, also mit sudo schreiben
+system_wallpaper_become: true
 # Sicherheit
 # sudo mit Touch ID bestätigen (/etc/pam.d/sudo_local)
 system_sudo_touch_id: true

@@ -30,62 +30,36 @@
   when: system_accent_color | length > 0
   tags: [system_appearance]
 
+# Das Bild kommt nach /Library/Desktop Pictures, dort bieten es die Systemeinstellungen an.
+# Auswählen und „Auf allen Spaces anzeigen“ einschalten bleibt ein Handgriff: ein Programm kann das Bild nur auf
+# dem aktiven Schreibtisch setzen (desktoppr, AppleScript), nicht für alle Spaces.
 - name: Appearance | Create wallpaper folder
   ansible.builtin.file:
     path: "{{ __system_wallpaper_dir }}"
     state: directory
     mode: "0755"
+  become: "{{ system_wallpaper_become | bool }}"
   register: __system_wallpaper_folder
   when: system_wallpaper_url | length > 0
   tags: [system_wallpaper_download]
 
-# Ohne force lädt get_url nur, wenn die Datei noch fehlt.
+# Nur laden, wenn das Bild fehlt. get_url meldet im Check-Modus bei https sonst immer eine Änderung.
+- name: Appearance | Check for the wallpaper
+  ansible.builtin.stat:
+    path: "{{ __system_wallpaper_path }}"
+  register: __system_wallpaper_file
+  when: system_wallpaper_url | length > 0
+  tags: [system_wallpaper_download]
+
 # Im Check-Modus auf einem frischen Mac gibt es den Ordner noch nicht; dann würde get_url scheitern.
 - name: Appearance | Download wallpaper
   ansible.builtin.get_url:
     url: "{{ system_wallpaper_url }}"
     dest: "{{ __system_wallpaper_path }}"
     mode: "0644"
+  become: "{{ system_wallpaper_become | bool }}"
   when:
     - system_wallpaper_url | length > 0
+    - not __system_wallpaper_file.stat.exists
     - not (ansible_check_mode and __system_wallpaper_folder is changed)
   tags: [system_wallpaper_download]
-
-# Die Rolle system läuft vor packages; desktoppr muss also schon hier da sein (frischer Mac).
-- name: Appearance | Install desktoppr
-  community.general.homebrew_cask:
-    name: desktoppr
-    state: present
-  when: system_wallpaper_url | length > 0
-  tags: [system_wallpaper_set]
-
-- name: Appearance | Read current wallpaper
-  ansible.builtin.command: desktoppr
-  register: __system_wallpaper_current
-  changed_when: false
-  failed_when: false
-  check_mode: false
-  when: system_wallpaper_url | length > 0
-  tags: [system_wallpaper_set]
-
-- name: Appearance | Warn if desktoppr is missing
-  ansible.builtin.debug:
-    msg: >-
-      Warnung: desktoppr läuft nicht
-      ({{ __system_wallpaper_current.msg | default(__system_wallpaper_current.stderr) }}),
-      Hintergrundbild nicht gesetzt.
-  when:
-    - __system_wallpaper_current.rc is defined
-    - __system_wallpaper_current.rc != 0
-  tags: [system_wallpaper_set]
-
-# desktoppr ohne Argument nennt das Bild jedes Bildschirms, eins pro Zeile.
-- name: Appearance | Set wallpaper on all screens
-  ansible.builtin.command:
-    argv: [desktoppr, "{{ __system_wallpaper_path }}"]
-  changed_when: true
-  when:
-    - __system_wallpaper_current.rc is defined
-    - __system_wallpaper_current.rc == 0
-    - __system_wallpaper_current.stdout_lines | reject('equalto', __system_wallpaper_path) | list | length > 0
-  tags: [system_wallpaper_set]

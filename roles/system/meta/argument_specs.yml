@@ -169,8 +169,16 @@ argument_specs:
         description: "URL des Hintergrundbilds (https:// oder file://); leer = nicht anfassen."
       system_wallpaper_dir:
         type: str
+        default: /Library/Desktop Pictures
+        description: "Ordner, aus dem die Systemeinstellungen Hintergrundbilder anbieten."
+      system_wallpaper_name:
+        type: str
         default: ""
-        description: "Ordner für das Hintergrundbild; leer = ~/Pictures/Wallpaper."
+        description: "Dateiname des Bilds; leer = Name aus der URL."
+      system_wallpaper_become:
+        type: bool
+        default: true
+        description: "Mit sudo schreiben (der Standardordner gehört root)."
       system_sudo_touch_id:
         type: bool
         default: true
