@@ -1,0 +1,14 @@
+---
+# Läuft mit --check --tags system_wallpaper_download (Makefile): frischer Mac, Bildordner fehlt noch.
+- name: Verify check mode does not fail when the wallpaper folder is missing
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run the wallpaper download in check mode
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+      vars:
+        system_wallpaper_url: "file://{{ playbook_dir }}/inventory.yml"
+        system_wallpaper_dir: "{{ playbook_dir }}/../output/fehlt-noch"
+        system_restart_apps: false
+      tags: [always]
