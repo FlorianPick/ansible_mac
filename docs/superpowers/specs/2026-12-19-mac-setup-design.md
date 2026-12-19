@@ -76,7 +76,7 @@ Ziel-Hosts:
 | 1 | Apps | `packages` | Homebrew-Taps, Formulae, Casks + `mas` |
 | 2 | Systemeinstellungen | `system` | Finder, Dock-Verhalten, Tastatur, Trackpad, Sicherheit, Energie; je Bereich eine Task-Datei |
 | 3 | Geheimnisse | `secrets` | `bws` aus GitHub-Releases (mit Prüfsumme), Token aus dem Schlüsselbund bereitstellen |
-| 4 | Dotfiles | – (chezmoi) | keine Ansible-Rolle: chezmoi kommt über `packages`; `bootstrap.sh` ruft nach dem Playbook einmal `chezmoi init --apply` mit `FlorianPick/dotfiles` auf; Repo `dotfiles` wird auf chezmoi-Struktur umgestellt |
+| 4 | Dotfiles | – (chezmoi) | keine Ansible-Rolle: chezmoi kommt über `packages`; `bootstrap.sh` ruft nach dem Playbook einmal `chezmoi init --apply FlorianPick/my_dotfiles` auf (neues Repo in chezmoi-Struktur, löst `dotfiles` ab) |
 | 5 | Theme | `theme` | Palette + Schriften als Variablen; Systemfarben, Hintergrund, Vorlagen für Ghostty/VS Code |
 | 6 | Arbeitsplatz | `desktop` | Brave als Standardbrowser, Dock-Inhalte, Anmeldeobjekte |
 | 7 | Server | `server` | nur mini: Energie, SSH, Bildschirmfreigabe, Hermes Agent |
