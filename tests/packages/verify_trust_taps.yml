@@ -1,0 +1,20 @@
+---
+# Homebrew 7 lädt Formulae aus fremden Taps nur, wenn dem Tap vertraut wird (brew trust).
+- name: Verify listed taps are trusted
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role with a tap
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.packages
+      vars:
+        packages_homebrew_taps: [hashicorp/tap]
+
+    - name: Read trusted entries
+      ansible.builtin.command: brew trust --json=v1
+      register: __test_trust
+      changed_when: false
+
+    - name: Assert hashicorp/tap is trusted
+      ansible.builtin.assert:
+        that: "'hashicorp/tap' in (__test_trust.stdout | from_json).taps"

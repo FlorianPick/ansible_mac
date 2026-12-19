@@ -15,6 +15,7 @@ Die Rolle vereinigt beide. Leere Listen bedeuten: nichts tun.
 | `packages_homebrew_formulae_absent` | Liste | `[]` | Formulae entfernen |
 | `packages_homebrew_casks`, `…_host` | Liste | `[]` | Casks |
 | `packages_homebrew_casks_absent` | Liste | `[]` | Casks entfernen |
+| `packages_homebrew_trust_taps` | bool | `true` | gelisteten Taps per `brew trust` vertrauen (ab Homebrew 7 nötig) |
 | `packages_homebrew_cask_adopt` | bool | `true` | vorhandene Apps per `brew --adopt` übernehmen (siehe Verhalten) |
 | `packages_mas_apps`, `…_host` | Liste `{id, name}` | `[]` | App-Store-Apps |
 | `packages_mas_apps_absent` | Liste `{id, name}` | `[]` | App-Store-Apps entfernen |

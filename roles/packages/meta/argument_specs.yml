@@ -85,6 +85,10 @@ argument_specs:
             type: str
             required: true
             description: Name der App (nur zur Anzeige).
+      packages_homebrew_trust_taps:
+        type: bool
+        default: true
+        description: Den gelisteten Taps per brew trust vertrauen (ab Homebrew 7 nötig).
       packages_homebrew_cask_adopt:
         type: bool
         default: true

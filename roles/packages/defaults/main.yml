@@ -6,6 +6,9 @@
 packages_homebrew_taps: []
 packages_homebrew_taps_host: []
 
+# Den Taps aus den Listen vertrauen (brew trust, ab Homebrew 7 nötig, um daraus zu installieren)
+packages_homebrew_trust_taps: true
+
 # Homebrew-Formulae (Kommandozeilenprogramme)
 packages_homebrew_formulae: []
 packages_homebrew_formulae_host: []
