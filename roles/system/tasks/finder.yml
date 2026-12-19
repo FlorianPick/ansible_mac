@@ -5,6 +5,7 @@
     key: "{{ item.key }}"
     type: "{{ item.type | default('bool') }}"
     value: "{{ item.value }}"
+    state: "{{ item.state | default('present') }}"
   loop:
     - {key: ShowHardDrivesOnDesktop, value: "{{ system_finder_desktop_show_internal_drives }}"}
     - {key: ShowExternalHardDrivesOnDesktop, value: "{{ system_finder_desktop_show_external_drives }}"}
@@ -15,7 +16,10 @@
     - {key: FinderSpawnTab, value: "{{ system_finder_open_folders_in_tabs }}"}
     - {domain: NSGlobalDomain, key: AppleShowAllExtensions, value: "{{ system_finder_show_all_extensions }}"}
     - {key: FXEnableExtensionChangeWarning, value: "{{ system_finder_warn_extension_change }}"}
-    - {key: FXEnableRemoveFromICloudDriveWarning, value: "{{ system_finder_warn_icloud_removal }}"}
+    # Finder entfernt diesen Schlüssel, wenn er auf dem Standard (an) steht; dann gar nicht erst schreiben.
+    - key: FXEnableRemoveFromICloudDriveWarning
+      value: "{{ system_finder_warn_icloud_removal }}"
+      state: "{{ 'absent' if system_finder_warn_icloud_removal | bool else 'present' }}"
     - {key: WarnOnEmptyTrash, value: "{{ system_finder_warn_empty_trash }}"}
     - {key: FXRemoveOldTrashItems, value: "{{ system_finder_remove_old_trash_items }}"}
     - {key: _FXSortFoldersFirst, value: "{{ system_finder_folders_first }}"}
