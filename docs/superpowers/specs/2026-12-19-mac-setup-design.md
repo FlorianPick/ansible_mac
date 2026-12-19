@@ -1,6 +1,6 @@
 # Design: Macs per Ansible einrichten (Collection `florianpick0.ansible_mac` + Playbook-Repo `mac_setup`)
 
-Stand: 2026-12-19 · Autor: Florian (mit Claude) · Status: Entwurf zur Freigabe
+Stand: 2026-12-19 · Autor: Florian (mit Claude) · Status: freigegeben (Florian, 2026-12-19)
 
 ## Absicht
 
@@ -106,14 +106,17 @@ Host-Zuordnung: Jeder Mac läuft mit `--limit <inventarname>`. `bootstrap.sh` bi
 
 ### `bootstrap.sh` (idempotent, `set -euo pipefail`, shellcheck-sauber)
 
-1. Prüfen: Apple Silicon, Admin-Benutzer.
-2. Xcode Command Line Tools (warten, bis `xcode-select -p` klappt).
-3. Homebrew nach `/opt/homebrew`, `brew shellenv` in `~/.zprofile` (nur wenn noch nicht vorhanden).
-4. `brew install ansible`.
-5. `mac_setup` nach `~/projekte/mac_setup` klonen bzw. `git pull`.
-6. `ansible-galaxy collection install -r requirements.yml -p ./collections`.
-7. `ansible-playbook site.yml --limit <host>` (fragt sudo-Passwort).
-8. Hinweis auf manuelle Vorbedingung: Apple-ID im App Store angemeldet (für `mas`).
+Abgestimmt mit Florian am 2026-12-19. Start per `curl -fsSL …/mac_setup/main/bootstrap.sh | bash`.
+
+1. Prüfen: Apple Silicon, Admin-Benutzer (sonst klare Meldung und Abbruch).
+2. Homebrew nach `/opt/homebrew` (der offizielle Installer installiert fehlende Xcode Command Line Tools selbst,
+   deshalb kein eigener CLT-Schritt), `brew shellenv` in `~/.zprofile` (nur wenn noch nicht vorhanden).
+3. `brew install ansible` (eigenes aktuelles Python; Apples Python 3.9 reicht für ansible-core ≥ 2.20 nicht, das braucht ≥ 3.12).
+4. `mac_setup` nach `~/projekte/mac_setup` klonen bzw. `git pull`.
+5. `ansible-galaxy collection install -r requirements.yml -p ./collections` (übersprungen, wenn der Entwicklungs-Link existiert).
+6. Abfrage „Im App Store angemeldet? [j/n]“; bei „n“ App Store öffnen und warten.
+7. `ansible-playbook site.yml --limit <host> -K` (Host aus Zuordnungstabelle oder Abfrage).
+8. `chezmoi init --apply FlorianPick/my_dotfiles`.
 
 Das Bitwarden-Token gehört erst zu Meilenstein 3 und ist hier nicht nötig.
 
@@ -166,8 +169,8 @@ Host-spezifisch zunächst leer; der mini bekommt `hermes-agent` erst mit Meilens
   Telegram stammen aus dem App Store. Die Rolle deinstalliert zuerst die `mas`-Abwesenheitsliste, dann installiert sie Casks.
   So kollidiert der Cask `telegram` nicht mit der App-Store-App. Für fremd installierte Apps gibt es die
   Option `packages_homebrew_cask_adopt` (Standard `true`, setzt `--adopt`).
-- **App Store ohne Anmeldung:** Der `mas`-Block steht in `block/rescue`. Schlägt er fehl, gibt die Rolle eine deutliche Warnung aus
-  („Apple-ID im App Store anmelden, dann `--tags packages_mas` erneut“) und läuft weiter.
+- **App Store ohne Anmeldung:** `bootstrap.sh` fragt vorher ab. Zusätzlich steht der `mas`-Block in `block/rescue`: Schlägt er
+  trotzdem fehl, warnt die Rolle („Apple-ID im App Store anmelden, dann `--tags packages_mas` erneut“) und läuft weiter.
 - **Start von `bootstrap.sh`:** Auf einem frischen Mac per
   `curl -fsSL https://raw.githubusercontent.com/FlorianPick/mac_setup/main/bootstrap.sh | bash`. Das Skript muss deshalb ohne
   Checkout laufen. Interaktive Schritte (sudo, CLT-Dialog) lesen von `/dev/tty`.
