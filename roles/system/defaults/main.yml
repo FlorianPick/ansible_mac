@@ -53,6 +53,14 @@ system_trackpad_natural_scrolling: true
 # Zeigergeschwindigkeit: 0.0 … 3.0
 system_trackpad_tracking_speed: 2.25
 
+# Erscheinungsbild: immer dunkel (false = hell, macOS-Standard)
+system_appearance_dark: true
+# Akzentfarbe: graphite, red, orange, yellow, green, blue, purple, pink; leer = nicht anfassen
+system_accent_color: ""
+# Hintergrundbild: URL (https:// oder file://); leer = nicht anfassen. Gesetzt mit desktoppr
+system_wallpaper_url: ""
+# Wohin das Bild geladen wird; leer = ~/Pictures/Wallpaper
+system_wallpaper_dir: ""
 # Sicherheit
 # sudo mit Touch ID bestätigen (/etc/pam.d/sudo_local)
 system_sudo_touch_id: true

@@ -1,0 +1,15 @@
+---
+# Werte, die macOS für die Akzentfarben in den Einstellungen schreibt
+__system_accent_colors:
+  graphite: {accent: -1, highlight: "0.847059 0.847059 0.862745 Graphite"}
+  red: {accent: 0, highlight: "1.000000 0.733333 0.721569 Red"}
+  orange: {accent: 1, highlight: "1.000000 0.874510 0.701961 Orange"}
+  yellow: {accent: 2, highlight: "1.000000 0.937255 0.690196 Yellow"}
+  green: {accent: 3, highlight: "0.752941 0.964706 0.678431 Green"}
+  blue: {accent: 4, highlight: "0.698039 0.843137 1.000000 Blue"}
+  purple: {accent: 5, highlight: "0.968627 0.831373 1.000000 Purple"}
+  pink: {accent: 6, highlight: "1.000000 0.749020 0.823529 Pink"}
+__system_wallpaper_dir: >-
+  {{ system_wallpaper_dir if system_wallpaper_dir | length > 0
+     else lookup('ansible.builtin.env', 'HOME') ~ '/Pictures/Wallpaper' }}
+__system_wallpaper_path: "{{ __system_wallpaper_dir }}/{{ system_wallpaper_url | basename }}"

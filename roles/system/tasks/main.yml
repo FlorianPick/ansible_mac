@@ -19,6 +19,10 @@
   ansible.builtin.import_tasks: trackpad.yml
   tags: [system, system_trackpad]
 
+- name: Appearance
+  ansible.builtin.import_tasks: appearance.yml
+  tags: [system, system_appearance_all]
+
 - name: Security
   ansible.builtin.import_tasks: security.yml
   tags: [system, system_security]

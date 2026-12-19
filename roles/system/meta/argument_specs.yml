@@ -154,6 +154,23 @@ argument_specs:
         type: float
         default: 2.25
         description: "Zeigergeschwindigkeit 0.0 … 3.0."
+      system_appearance_dark:
+        type: bool
+        default: true
+        description: "Immer dunkles Erscheinungsbild (false = hell)."
+      system_accent_color:
+        type: str
+        choices: ["", graphite, red, orange, yellow, green, blue, purple, pink]
+        default: ""
+        description: "Akzentfarbe; leer = nicht anfassen."
+      system_wallpaper_url:
+        type: str
+        default: ""
+        description: "URL des Hintergrundbilds (https:// oder file://); leer = nicht anfassen."
+      system_wallpaper_dir:
+        type: str
+        default: ""
+        description: "Ordner für das Hintergrundbild; leer = ~/Pictures/Wallpaper."
       system_sudo_touch_id:
         type: bool
         default: true

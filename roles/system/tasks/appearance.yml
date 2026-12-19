@@ -1,0 +1,76 @@
+---
+# Dunkelmodus und Akzentfarbe greifen in manchen Apps erst nach Ab- und Anmelden.
+- name: Appearance | Set dark mode
+  community.general.osx_defaults:
+    domain: NSGlobalDomain
+    key: AppleInterfaceStyle
+    type: string
+    value: Dark
+    state: "{{ 'present' if system_appearance_dark | bool else 'absent' }}"
+  tags: [system_appearance]
+
+- name: Appearance | Switch appearance automatically off
+  community.general.osx_defaults:
+    domain: NSGlobalDomain
+    key: AppleInterfaceStyleSwitchesAutomatically
+    state: absent
+  tags: [system_appearance]
+
+- name: Appearance | Set accent and highlight color
+  community.general.osx_defaults:
+    domain: NSGlobalDomain
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+  loop:
+    - {key: AppleAccentColor, type: int, value: "{{ __system_accent_colors[system_accent_color].accent }}"}
+    - {key: AppleHighlightColor, type: string, value: "{{ __system_accent_colors[system_accent_color].highlight }}"}
+  loop_control:
+    label: "{{ item.key }}"
+  when: system_accent_color | length > 0
+  tags: [system_appearance]
+
+- name: Appearance | Create wallpaper folder
+  ansible.builtin.file:
+    path: "{{ __system_wallpaper_dir }}"
+    state: directory
+    mode: "0755"
+  when: system_wallpaper_url | length > 0
+  tags: [system_wallpaper_download]
+
+# Ohne force lädt get_url nur, wenn die Datei noch fehlt.
+- name: Appearance | Download wallpaper
+  ansible.builtin.get_url:
+    url: "{{ system_wallpaper_url }}"
+    dest: "{{ __system_wallpaper_path }}"
+    mode: "0644"
+  when: system_wallpaper_url | length > 0
+  tags: [system_wallpaper_download]
+
+- name: Appearance | Read current wallpaper
+  ansible.builtin.command: desktoppr
+  register: __system_wallpaper_current
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: system_wallpaper_url | length > 0
+  tags: [system_wallpaper_set]
+
+- name: Appearance | Warn if desktoppr is missing
+  ansible.builtin.debug:
+    msg: "Warnung: desktoppr fehlt (brew install --cask desktoppr), Hintergrundbild nicht gesetzt."
+  when:
+    - __system_wallpaper_current.rc is defined
+    - __system_wallpaper_current.rc != 0
+  tags: [system_wallpaper_set]
+
+# desktoppr ohne Argument nennt das Bild jedes Bildschirms, eins pro Zeile.
+- name: Appearance | Set wallpaper on all screens
+  ansible.builtin.command:
+    argv: [desktoppr, "{{ __system_wallpaper_path }}"]
+  changed_when: true
+  when:
+    - __system_wallpaper_current.rc is defined
+    - __system_wallpaper_current.rc == 0
+    - __system_wallpaper_current.stdout_lines | reject('equalto', __system_wallpaper_path) | list | length > 0
+  tags: [system_wallpaper_set]

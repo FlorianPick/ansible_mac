@@ -1,0 +1,36 @@
+---
+# Läuft mit --tags system_wallpaper_download (Makefile): nur der Download, in einen Test-Ordner unter tests/output.
+- name: Verify the wallpaper is downloaded once into the wallpaper folder
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_dir: "{{ playbook_dir }}/../output/wallpaper"
+    __test_src: "{{ playbook_dir }}/../output/wallpaper-src.jpg"
+  tasks:
+    - name: Create the source image
+      ansible.builtin.copy:
+        content: kein echtes Bild
+        dest: "{{ __test_src }}"
+        mode: "0644"
+      tags: [always]
+
+    - name: Run the wallpaper download
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+      # Kein "apply: tags": das würde jede Task der Rolle mit dem Tag versehen und echte Einstellungen schreiben.
+      vars:
+        system_wallpaper_url: "file://{{ __test_src }}"
+        system_wallpaper_dir: "{{ __test_dir }}"
+        system_restart_apps: false
+      tags: [always]
+
+    - name: Look at the downloaded file
+      ansible.builtin.stat:
+        path: "{{ __test_dir }}/wallpaper-src.jpg"
+      register: __test_file
+      tags: [always]
+
+    - name: Assert the file is there
+      ansible.builtin.assert:
+        that: __test_file.stat.exists
+      tags: [always]

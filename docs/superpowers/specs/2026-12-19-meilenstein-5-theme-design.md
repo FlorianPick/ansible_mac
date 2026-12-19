@@ -1,6 +1,6 @@
 # Meilenstein 5: Theme (Vauxhall, dunkel)
 
-Status: **zur Freigabe**. Übergeordnetes Design: `2026-12-19-mac-setup-design.md` (Zeile „5 Theme“).
+Status: **freigegeben (Florian, 2026-12-19)**. Übergeordnetes Design: `2026-12-19-mac-setup-design.md` (Zeile „5 Theme“).
 
 ## Ziel
 
@@ -41,7 +41,7 @@ weiß subtext0/text; helle Varianten gleich), Cursor rosewater, Auswahl surface2
 | `mac_setup` `group_vars/macs/packages.yml` | Casks `font-jetbrains-mono`, `desktoppr` |
 | Rolle `system`, neue Task-Datei `appearance.yml` | `AppleInterfaceStyle Dark`, automatisch aus, `AppleAccentColor 5` (Violett) + passende Hervorhebung; Hintergrundbild mit `desktoppr` auf allen Bildschirmen |
 
-Hintergrundbild: Variable `system_wallpaper_url` (Standard leer = nicht anfassen). In `mac_setup`:
+Hintergrundbild: Variable `system_wallpaper_url` (Standard leer = nicht anfassen). Akzentfarbe `system_accent_color` leer = nicht anfassen (Entscheidung beim Bau: leer statt null wegen argument_specs-choices). In `mac_setup`:
 `https://gitlab.com/dwt1/wallpapers/-/raw/master/0257.jpg`. Die Rolle lädt es nach
 `~/Pictures/Wallpaper/` (nur wenn noch nicht da) und setzt es nur, wenn `desktoppr` ein anderes Bild meldet.
 Das Bild selbst kommt in kein Repo (Urheberrecht laut Sammlung unklar; privater Gebrauch).
