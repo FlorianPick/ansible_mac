@@ -9,6 +9,14 @@
     - ssh_github_register | bool
     - ssh_github_public_key | length > 0
 
+# Ohne admin:public_key endet gh ssh-key list trotzdem mit rc 0, schreibt aber eine Warnung (HTTP 404).
+- name: GitHub | Decide whether the key list is usable
+  ansible.builtin.set_fact:
+    __ssh_github_list_ok: >-
+      {{ __ssh_github_keys.rc is defined and __ssh_github_keys.rc == 0
+         and 'warning' not in (__ssh_github_keys.stderr | lower) }}
+  when: __ssh_github_keys.rc is defined
+
 - name: GitHub | Warn if gh cannot list keys
   ansible.builtin.debug:
     msg: >-
@@ -16,7 +24,7 @@
       Rechte holen: gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key
   when:
     - __ssh_github_keys.rc is defined
-    - __ssh_github_keys.rc != 0
+    - not __ssh_github_list_ok | bool
 
 # Eine Zeile je Schlüssel und Typ; registriert ist er, wenn der Schlüsselteil mit dem Typ in einer Zeile steht.
 - name: GitHub | Add key for authentication and signing
@@ -34,7 +42,7 @@
   changed_when: true
   when:
     - __ssh_github_keys.rc is defined
-    - __ssh_github_keys.rc == 0
+    - __ssh_github_list_ok | bool
     - __ssh_github_keys.stdout_lines
       | select('search', (ssh_github_public_key.split() | list)[1] | regex_escape)
       | select('search', item) | list | length == 0
