@@ -9,6 +9,7 @@ description: Rollen, die einen Apple-Silicon-Mac vollständig einrichten (Apps, 
 license:
   - MIT
 tags:
+  - tools
   - macos
   - workstation
   - homebrew
