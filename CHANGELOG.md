@@ -1,7 +1,9 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.5.0 (2026-12-19)
 
+- Rolle `desktop` heißt jetzt `browser`, die Variable `desktop_default_browser` heißt `browser_default`, die Tags
+  `browser` und `browser_default`. Grund: `desktop` ist jetzt der Gerätetyp des Mac mini (Gegenstück zu `laptop`).
 - Rolle `packages`: Colima beim Anmelden starten (`packages_colima_autostart`) über einen eigenen LaunchAgent mit `HOME`
   statt des Homebrew-Dienstes, der unter macOS 27 ohne `$HOME` startet und abbricht.
 - Rollen `packages` und `ssh`: Listen, die nur als Schlüssel ohne Einträge dastehen (YAML `null`), gelten als leer,

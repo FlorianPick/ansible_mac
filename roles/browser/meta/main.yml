@@ -1,8 +1,8 @@
 ---
 galaxy_info:
-  role_name: desktop
+  role_name: browser
   author: Florian Pick
-  description: Arbeitsplatz einrichten, zunächst den Standardbrowser.
+  description: Standardbrowser setzen.
   license: MIT
   min_ansible_version: "2.19"
   platforms:

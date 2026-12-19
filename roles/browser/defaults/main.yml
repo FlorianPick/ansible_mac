@@ -2,4 +2,4 @@
 # Standardbrowser, so geschrieben, wie `defaultbrowser` (ohne Argument) ihn auflistet:
 # kleingeschriebener letzter Teil der Bundle-ID. Brave (com.brave.Browser) = browser, Safari = safari.
 # Leer = Standardbrowser nicht anfassen.
-desktop_default_browser: ""
+browser_default: ""

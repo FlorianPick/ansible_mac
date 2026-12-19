@@ -1,5 +1,0 @@
----
-- name: Default browser
-  ansible.builtin.import_tasks: browser.yml
-  when: desktop_default_browser | length > 0
-  tags: [desktop, desktop_browser]
