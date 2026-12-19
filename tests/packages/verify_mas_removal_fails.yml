@@ -1,0 +1,24 @@
+---
+# Scheitert das Entfernen einer App-Store-App, muss die Rolle abbrechen. Sonst übernimmt ein Cask per --adopt
+# die App-Store-Kopie, und der nächste Lauf löscht sie. Im Test scheitert sudo ohne Passwort.
+- name: Verify a failing App Store removal stops the role
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run role with an App Store removal
+      block:
+        - name: Include role with an app to remove
+          ansible.builtin.include_role:
+            name: florianpick0.ansible_mac.packages
+          vars:
+            packages_mas_apps_absent:
+              - {id: 1, name: Gibtsnicht}
+      rescue:
+        - name: Remember which task failed
+          ansible.builtin.set_fact:
+            __test_failed_task: "{{ ansible_failed_task.name }}"
+
+    - name: Assert the removal task stopped the role
+      ansible.builtin.assert:
+        that: __test_failed_task | default('') is search('Remove apps')
+        fail_msg: "Fehler beim Entfernen wurde verschluckt: {{ __test_failed_task | default('kein Fehler') }}"

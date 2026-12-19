@@ -15,7 +15,7 @@ Die Rolle vereinigt beide. Leere Listen bedeuten: nichts tun.
 | `packages_homebrew_formulae_absent` | Liste | `[]` | Formulae entfernen |
 | `packages_homebrew_casks`, `…_host` | Liste | `[]` | Casks |
 | `packages_homebrew_casks_absent` | Liste | `[]` | Casks entfernen |
-| `packages_homebrew_cask_adopt` | bool | `true` | vorhandene Apps per `brew --adopt` übernehmen |
+| `packages_homebrew_cask_adopt` | bool | `true` | vorhandene Apps per `brew --adopt` übernehmen (siehe Verhalten) |
 | `packages_mas_apps`, `…_host` | Liste `{id, name}` | `[]` | App-Store-Apps |
 | `packages_mas_apps_absent` | Liste `{id, name}` | `[]` | App-Store-Apps entfernen |
 | `packages_upgrade` | bool | `false` | alles aktualisieren |
@@ -40,9 +40,15 @@ packages_mas_apps:
 ## Verhalten
 
 - **Idempotent:** Pakete werden mit `state: present` installiert, ein zweiter Lauf meldet `changed=0`.
-- **Reihenfolge:** App-Store-Apps werden vor den Casks bearbeitet, damit eine App, die vom App Store zu einem Cask
-  umzieht, nicht doppelt in `/Applications` liegt.
-- **Upgrade** nur ausdrücklich: `ansible-playbook site.yml -e packages_upgrade=true --tags packages_upgrade`.
+- **Reihenfolge:** Taps und Formulae (darunter `mas`) → App Store → Casks. So ist `mas` vorhanden, und eine App,
+  die vom App Store zu einem Cask umzieht, ist weg, bevor der Cask sie nach `/Applications` legt.
+- **Entfernen aus dem App Store** bricht bei einem Fehler ab (kein Rescue). Sonst würde der Cask die App-Store-Kopie
+  per `--adopt` übernehmen, und der nächste Lauf würde sie löschen.
+- **`--adopt`** übernimmt Apps mit Selbstaktualisierung (die meisten) ohne Versionsvergleich. Bei Casks ohne
+  Selbstaktualisierung (z. B. Schriften) muss die vorhandene Kopie genau der Cask-Version entsprechen, sonst bricht
+  Homebrew ab („existing App is different“). Dann die App einmal von Hand löschen.
+- **Upgrade** nur ausdrücklich: `ansible-playbook site.yml --limit <host> -K -e packages_upgrade=true --tags packages_upgrade`.
+  Casks mit Selbstaktualisierung aktualisieren sich selbst und werden dabei übersprungen.
 - **Tags:** `packages`, `packages_homebrew`, `packages_mas`, `packages_upgrade`.
 
 ## App Store
@@ -50,4 +56,4 @@ packages_mas_apps:
 `mas` braucht eine Apple-ID, die im App Store angemeldet ist; anmelden kann es sich nicht selbst.
 Schlägt der App-Store-Schritt fehl (z. B. ohne Anmeldung), bricht die Rolle **nicht** ab: Sie setzt
 `__packages_mas_failed: true`, gibt eine Warnung aus und installiert die Homebrew-Pakete trotzdem.
-Danach anmelden und `ansible-playbook site.yml --tags packages_mas` ausführen.
+Danach anmelden und `ansible-playbook site.yml --limit <host> -K --tags packages_mas` ausführen.

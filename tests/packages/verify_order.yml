@@ -1,5 +1,5 @@
 ---
-- name: Verify App Store tasks run before Homebrew and removal before install
+- name: Verify order formulae, App Store, casks and removal before install
   hosts: localhost
   gather_facts: false
   vars:
@@ -15,9 +15,12 @@
         src: "{{ __test_role }}/tasks/mas.yml"
       register: __test_mas
 
-    - name: Assert mas.yml is imported before homebrew.yml
+    # Formulae zuerst (installiert mas), dann App Store, dann Casks (App-Store-Kopien sind dann weg).
+    - name: Assert formulae, then App Store, then casks
       ansible.builtin.assert:
-        that: __test_main.content | b64decode is search('mas\.yml[\s\S]*homebrew\.yml')
+        that: >-
+          __test_main.content | b64decode
+          is search('homebrew_formulae\.yml[\s\S]*mas\.yml[\s\S]*homebrew_casks\.yml')
 
     - name: Assert removal comes before installation in mas.yml
       ansible.builtin.assert:

@@ -6,12 +6,6 @@
   register: __packages_tap_result
   when: __packages_taps | length > 0
 
-- name: Homebrew | Remove casks
-  community.general.homebrew_cask:
-    name: "{{ packages_homebrew_casks_absent }}"
-    state: absent
-  when: packages_homebrew_casks_absent | length > 0
-
 - name: Homebrew | Remove formulae
   community.general.homebrew:
     name: "{{ packages_homebrew_formulae_absent }}"
@@ -28,24 +22,3 @@
     - __packages_formulae_result is failed
     - not (ansible_check_mode and __packages_tap_result is changed)
   when: __packages_formulae | length > 0
-
-- name: Homebrew | Install casks
-  community.general.homebrew_cask:
-    name: "{{ __packages_casks }}"
-    state: present
-    install_options: "{{ __packages_cask_install_options }}"
-  register: __packages_cask_result
-  when: __packages_casks | length > 0
-
-- name: Homebrew | Upgrade all packages
-  when: packages_upgrade
-  tags: [packages_upgrade]
-  block:
-    - name: Homebrew | Update Homebrew and upgrade formulae
-      community.general.homebrew:
-        update_homebrew: true
-        upgrade_all: true
-
-    - name: Homebrew | Upgrade casks
-      community.general.homebrew_cask:
-        upgrade_all: true

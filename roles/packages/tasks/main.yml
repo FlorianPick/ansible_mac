@@ -8,12 +8,19 @@
     __packages_cask_install_options: "{{ ['adopt'] if packages_homebrew_cask_adopt else [] }}"
   tags: [packages, packages_homebrew, packages_mas, packages_upgrade]
 
-# App Store zuerst: Apps, die von dort zu einem Cask umziehen (z. B. Telegram), müssen weg sein,
-# bevor der Cask dieselbe App nach /Applications legt.
+# Reihenfolge:
+# 1. Formulae – installiert u. a. mas, das der App-Store-Schritt braucht.
+# 2. App Store – entfernt Apps, die zu einem Cask umziehen (z. B. Telegram),
+#    bevor der Cask sie nach /Applications legt.
+# 3. Casks.
+- name: Manage Homebrew taps and formulae
+  ansible.builtin.import_tasks: homebrew_formulae.yml
+  tags: [packages, packages_homebrew]
+
 - name: Manage App Store apps
   ansible.builtin.import_tasks: mas.yml
   tags: [packages, packages_mas]
 
-- name: Manage Homebrew packages
-  ansible.builtin.import_tasks: homebrew.yml
+- name: Manage Homebrew casks
+  ansible.builtin.import_tasks: homebrew_casks.yml
   tags: [packages, packages_homebrew]
