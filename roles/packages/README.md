@@ -44,3 +44,10 @@ packages_mas_apps:
   umzieht, nicht doppelt in `/Applications` liegt.
 - **Upgrade** nur ausdrücklich: `ansible-playbook site.yml -e packages_upgrade=true --tags packages_upgrade`.
 - **Tags:** `packages`, `packages_homebrew`, `packages_mas`, `packages_upgrade`.
+
+## App Store
+
+`mas` braucht eine Apple-ID, die im App Store angemeldet ist; anmelden kann es sich nicht selbst.
+Schlägt der App-Store-Schritt fehl (z. B. ohne Anmeldung), bricht die Rolle **nicht** ab: Sie setzt
+`__packages_mas_failed: true`, gibt eine Warnung aus und installiert die Homebrew-Pakete trotzdem.
+Danach anmelden und `ansible-playbook site.yml --tags packages_mas` ausführen.

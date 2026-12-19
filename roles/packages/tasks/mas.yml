@@ -1,5 +1,30 @@
 ---
-# App-Store-Apps folgen in Task 3.
 - name: Mas | Initialize failure flag
   ansible.builtin.set_fact:
     __packages_mas_failed: false
+
+- name: Mas | Manage App Store apps
+  block:
+    - name: Mas | Remove apps
+      community.general.mas:
+        id: "{{ packages_mas_apps_absent | map(attribute='id') | list }}"
+        state: absent
+      become: true
+      when: packages_mas_apps_absent | length > 0
+
+    - name: Mas | Install apps
+      community.general.mas:
+        id: "{{ __packages_mas_apps | map(attribute='id') | list }}"
+        state: present
+      when: __packages_mas_apps | length > 0
+
+  rescue:
+    - name: Mas | Remember the failure
+      ansible.builtin.set_fact:
+        __packages_mas_failed: true
+
+    - name: Mas | Warn about the failed App Store step
+      ansible.builtin.debug:
+        msg: >-
+          App-Store-Installation fehlgeschlagen. Apple-ID im App Store anmelden, dann:
+          ansible-playbook site.yml --tags packages_mas

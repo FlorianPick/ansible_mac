@@ -1,0 +1,24 @@
+---
+- name: Verify App Store tasks run before Homebrew and removal before install
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_role: "{{ playbook_dir }}/../../roles/packages"
+  tasks:
+    - name: Read tasks/main.yml
+      ansible.builtin.slurp:
+        src: "{{ __test_role }}/tasks/main.yml"
+      register: __test_main
+
+    - name: Read tasks/mas.yml
+      ansible.builtin.slurp:
+        src: "{{ __test_role }}/tasks/mas.yml"
+      register: __test_mas
+
+    - name: Assert mas.yml is imported before homebrew.yml
+      ansible.builtin.assert:
+        that: __test_main.content | b64decode is search('mas\.yml[\s\S]*homebrew\.yml')
+
+    - name: Assert removal comes before installation in mas.yml
+      ansible.builtin.assert:
+        that: __test_mas.content | b64decode is search('state:\s*absent[\s\S]*state:\s*present')

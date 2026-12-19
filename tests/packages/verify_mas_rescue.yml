@@ -1,0 +1,15 @@
+---
+- name: Verify a failing App Store install warns instead of failing the play
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role with an App Store app that does not exist
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.packages
+      vars:
+        packages_mas_apps:
+          - {id: 1, name: Gibtsnicht}
+
+    - name: Assert the failure was recorded
+      ansible.builtin.assert:
+        that: __packages_mas_failed
