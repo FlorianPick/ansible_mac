@@ -6,7 +6,16 @@
   vars:
     __test_root: "{{ playbook_dir }}/../output/reset"
   tasks:
-    - name: Create test tree
+    - name: Create test folders
+      ansible.builtin.file:
+        path: "{{ __test_root }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [Projekte, Library/Prefs]
+      tags: [always]
+
+    - name: Create test files
+
       ansible.builtin.copy:
         content: x
         dest: "{{ __test_root }}/{{ item }}"
