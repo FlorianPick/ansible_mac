@@ -1,6 +1,6 @@
 # Meilenstein 2: Rolle `system` (Systemeinstellungen)
 
-Status: **Entwurf, Brainstorming läuft** (unterbrochen am 2026-12-19 nach Finder und Dock).
+Status: **Entwurf, Brainstorming läuft** (Finder, Dock, Tastatur entschieden).
 Übergeordnetes Design: `2026-12-19-mac-setup-design.md`.
 
 ## Ziel
@@ -14,7 +14,8 @@ setzt. Die Rolle `system` setzt Einstellungen per `community.general.osx_default
 |---|---|
 | Finder | entschieden |
 | Dock | entschieden |
-| Tastatur (inkl. eigener Tastenkürzel) | offen, Florian meldet sich |
+| Tastatur | entschieden |
+| Eigene Tastenkürzel | später, Florian meldet sich |
 | Trackpad | offen |
 | Sicherheit | offen |
 | Energie | offen |
@@ -52,7 +53,12 @@ Florian nutzt das Dock nicht, sondern Spotlight bzw. Alfred.
 - **Alfred** (Cask `alfred`) kommt auf die Paketliste. Powerpack-Lizenz, falls vorhanden, über Bitwarden in
   Meilenstein 3.
 
-## Ist-Stand Tastatur (für die Fortsetzung)
+## Tastatur (entschieden)
 
-Deutsches Layout, Wiederholrate Standard, Autokorrektur Standard, automatische Großschreibung und Punkt nach doppeltem
-Leerzeichen an, fn-Taste Standard. Nächste Frage an Florian: welche eigenen Tastenkürzel, wofür.
+- Tastenwiederholung schneller, mit kürzerer Wartezeit (Regler kurz vor dem rechten Anschlag, nicht ganz rechts).
+- Akzentmenü beim Gedrückthalten **bleibt an** (`ApplePressAndHoldEnabled` nicht anfassen).
+- Aus: Autokorrektur, automatische Großschreibung, Punkt nach doppeltem Leerzeichen, typografische
+  Anführungszeichen, typografische Striche.
+- Tastaturnavigation an: Tab springt durch alle Bedienelemente.
+- Layout Deutsch und fn-/Globus-Taste unverändert.
+- Eigene Tastenkürzel: später (Florian meldet sich), Zusammenspiel mit Alfred dann klären.
