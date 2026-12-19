@@ -1,0 +1,28 @@
+---
+namespace: florianpick0
+name: ansible_mac
+version: 0.1.0
+readme: README.md
+authors:
+  - Florian Pick (https://github.com/FlorianPick)
+description: Rollen, die einen Apple-Silicon-Mac vollständig einrichten (Apps, Systemeinstellungen, Theme, Dotfiles).
+license:
+  - MIT
+tags:
+  - macos
+  - workstation
+  - homebrew
+  - dotfiles
+dependencies:
+  community.general: ">=13.0.0"
+repository: https://github.com/FlorianPick/ansible_mac
+documentation: https://github.com/FlorianPick/ansible_mac#readme
+issues: https://github.com/FlorianPick/ansible_mac/issues
+build_ignore:
+  - PLAN.md
+  - ansible.cfg
+  - .venv
+  - .git
+  - .github
+  - "*.tar.gz"
+  - tests/output
