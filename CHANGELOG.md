@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.6.0 (2026-12-21)
 
 - Rolle `chezmoi`: Neue Variable `chezmoi_source` für den Ordner der chezmoi-Quelle (Standard wie bisher
   `~/.local/share/chezmoi`, führendes `~` = Benutzerordner). Alle chezmoi-Befehle der Rolle bekommen ihn als
