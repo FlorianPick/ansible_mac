@@ -1,2 +1,51 @@
 ---
-[]
+# Apps beim Anmelden starten: je App ein LaunchAgent, der "open -a <App>" einmal ausführt.
+# Kein Anmeldeobjekt der Systemeinstellungen: das ginge nur per AppleScript mit eigener Freigabe für "System Events".
+# Der Agent wird nicht sofort geladen; er greift ab der nächsten Anmeldung (die laufende App bleibt unberührt).
+- name: Apps | Check which apps are installed
+  ansible.builtin.stat:
+    path: "/Applications/{{ item }}.app"
+  loop: "{{ server_login_apps | default([], true) }}"
+  register: __server_apps_stat
+
+- name: Apps | Determine missing apps
+  ansible.builtin.set_fact:
+    __server_apps_missing: "{{ __server_apps_stat.results | rejectattr('stat.exists') | map(attribute='item') | list }}"
+    __server_apps_present: "{{ __server_apps_stat.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+
+- name: Apps | Warn about apps that are not installed
+  ansible.builtin.debug:
+    msg: "Warnung: {{ item }} ist nicht installiert und startet nicht beim Anmelden."
+  loop: "{{ __server_apps_missing }}"
+
+- name: Apps | Create the LaunchAgents folder
+  ansible.builtin.file:
+    path: "{{ server_launch_agents_dir | expanduser }}"
+    state: directory
+    mode: "0755"
+  when: __server_apps_present | length > 0
+
+- name: Apps | Install a LaunchAgent per app
+  ansible.builtin.copy:
+    dest: "{{ server_launch_agents_dir | expanduser }}/de.florianpick.open.{{ item | lower }}.plist"
+    mode: "0644"
+    content: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+      <plist version="1.0">
+      <dict>
+        <key>Label</key>
+        <string>de.florianpick.open.{{ item | lower }}</string>
+        <key>ProgramArguments</key>
+        <array>
+          <string>/usr/bin/open</string>
+          <string>-a</string>
+          <string>{{ item }}</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true/>
+        <key>LimitLoadToSessionType</key>
+        <string>Aqua</string>
+      </dict>
+      </plist>
+  loop: "{{ __server_apps_present }}"

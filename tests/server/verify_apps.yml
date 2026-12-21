@@ -1,0 +1,35 @@
+---
+- name: Verify apps get a LaunchAgent that starts them at login
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_dir: "{{ playbook_dir }}/../output/server/LaunchAgents"
+  tasks:
+    - name: Include the apps tasks
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: apps.yml
+      vars:
+        server_launch_agents_dir: "{{ __test_dir }}"
+        server_login_apps: [Claude, GibtEsNicht]
+
+    - name: Lint the LaunchAgent of Claude
+      ansible.builtin.command: plutil -lint {{ __test_dir }}/de.florianpick.open.claude.plist
+      changed_when: false
+
+    - name: Read the app argument
+      ansible.builtin.command: plutil -extract ProgramArguments.2 raw {{ __test_dir }}/de.florianpick.open.claude.plist
+      register: __test_arg
+      changed_when: false
+
+    - name: Look for a LaunchAgent of the missing app
+      ansible.builtin.stat:
+        path: "{{ __test_dir }}/de.florianpick.open.gibtesnicht.plist"
+      register: __test_missing
+
+    - name: Assert one LaunchAgent for the installed app only
+      ansible.builtin.assert:
+        that:
+          - __test_arg.stdout == 'Claude'
+          - not __test_missing.stat.exists
+          - __server_apps_missing == ['GibtEsNicht']
