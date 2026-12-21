@@ -1,7 +1,6 @@
 # Meilenstein 7: Server (Rolle `server`, nur Mac mini)
 
-Status: **Entwurf, Ansatz von Florian bestätigt am 2026-12-21 („passt so“)**; das Dokument selbst wartet auf
-Freigabe. Übergeordnetes Design: `2026-12-19-mac-setup-design.md` (Zeile „7 Server“).
+Status: **freigegeben (Florian, 2026-12-21)**. Übergeordnetes Design: `2026-12-19-mac-setup-design.md` (Zeile „7 Server“).
 
 ## Absicht
 
