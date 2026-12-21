@@ -11,6 +11,15 @@ Stand: im Aufbau, siehe [PLAN.md](PLAN.md).
 ansible-galaxy collection install git+https://github.com/FlorianPick/ansible_mac.git
 ```
 
+## Versionen
+
+Semantic Versioning (`MAJOR.MINOR.PATCH`), Änderungen im [CHANGELOG](CHANGELOG.md):
+
+- **PATCH:** nur Fehler behoben.
+- **MINOR:** neue Funktion oder Variable; bestehende Playbooks laufen weiter.
+- **MAJOR:** Playbooks müssen angepasst werden. Solange die Version mit 0 beginnt, darf auch MINOR das tun
+  (im CHANGELOG ausdrücklich genannt).
+
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
