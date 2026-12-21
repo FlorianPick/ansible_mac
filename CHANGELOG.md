@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.6.1 (2026-12-21)
 
 - Rolle `chezmoi`: Liegt `chezmoi_source` nicht am Standardort und gibt es `~/.local/share/chezmoi` noch, bricht die
   Rolle mit den Schritten zum Umziehen ab, statt still einen zweiten Klon anzulegen.
