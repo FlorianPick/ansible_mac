@@ -15,9 +15,10 @@ fehlen sie. Die Rolle `server` schreibt sie fest, damit ein neu aufgesetzter min
 1. Der mini schläft nie (nur die Bildschirme gehen aus).
 2. Er wacht per Netzwerk auf (Wake-on-LAN), startet nach einem Stromausfall von selbst neu und meldet `fp` automatisch
    an, damit Claude-App, geplante Aufgaben und Remote Control danach ohne Florian wieder laufen (Florian, 2026-12-21).
-3. SSH (Entfernte Anmeldung) und Bildschirmfreigabe sind an, damit er unterwegs und vom Air erreichbar ist.
-4. Updates werden geprüft und geladen, aber nicht selbst installiert (Neustarts bestimmt Florian).
-5. Zweiter Lauf `changed=0`, `--check` ohne Fehler, wie bei allen Rollen.
+3. Nach der Anmeldung startet die Claude-App von selbst (Florian, 2026-12-21: „mit aufnehmen“).
+4. SSH (Entfernte Anmeldung) und Bildschirmfreigabe sind an, damit er unterwegs und vom Air erreichbar ist.
+5. Updates werden geprüft und geladen, aber nicht selbst installiert (Neustarts bestimmt Florian).
+6. Zweiter Lauf `changed=0`, `--check` ohne Fehler, wie bei allen Rollen.
 
 ## Nicht-Ziele (diesmal)
 
@@ -70,6 +71,7 @@ Task-Dateien je Bereich, je zuerst lesen, dann nur bei Abweichung ändern (`chan
 | `remote.yml` | `server_ssh: true` | Entfernte Anmeldung an; Lesen über `launchctl print system/com.openssh.sshd` bzw. `systemsetup -getremotelogin` |
 | | `server_screen_sharing: true` | Bildschirmfreigabe an (`com.apple.screensharing`) |
 | `login.yml` | `server_auto_login_user: "{{ ansible_user_id }}"` | **nur prüfen:** `defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser`; weicht es ab, Warnung mit Weg von Hand (Systemeinstellungen → Benutzer:innen & Gruppen → „Automatisch anmelden als“). Setzen braucht das Anmeldepasswort, das nie in Ansible landen soll |
+| `apps.yml` | `server_login_apps: [Claude]` | je App ein LaunchAgent `~/Library/LaunchAgents/de.florianpick.open.<app>.plist` mit `RunAtLoad`, der `/usr/bin/open -a <App>` einmal ausführt (Muster: Colima-LaunchAgent der Rolle packages). Kein Neustart der App bei jedem Lauf; nur geladen, wenn die Datei neu ist oder sich ändert. Grund für LaunchAgent statt Anmeldeobjekt der Systemeinstellungen: Anmeldeobjekte lassen sich nur über AppleScript mit eigener Freigabe für „System Events“ setzen (Claudes Entscheidung, korrigierbar) |
 | `updates.yml` | `server_updates_check: true`, `server_updates_download: true`, `server_updates_install_macos: false` | Schlüssel in `/Library/Preferences/com.apple.SoftwareUpdate` (`AutomaticCheckEnabled`, `AutomaticDownload`, `AutomaticallyInstallMacOSUpdates`) |
 
 **Bedeutung der Schalter (Claudes Entscheidung, korrigierbar):** `true` = sicherstellen, `false` oder `null` = nicht
@@ -109,6 +111,8 @@ anfassen. Die Rolle schaltet nie etwas ab, damit sich ein Lauf über SSH nicht s
   `defaults read /Library/Preferences/com.apple.SoftwareUpdate`.
 - Neustart-Test nach Stromausfall nur, wenn Florian ihn will (Stecker ziehen): danach ist `fp` angemeldet, die Claude-App
   läuft und Remote Control erreicht den mini.
+- Ohne Stecker ziehen: abmelden und wieder anmelden; danach läuft die Claude-App
+  (`ps -axo comm | grep -x /Applications/Claude.app/Contents/MacOS/Claude`; `pgrep -x Claude` fand sie am 2026-12-21 nicht).
 
 ## Release
 
