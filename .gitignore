@@ -5,3 +5,5 @@
 tests/output/
 .ansible/
 .superpowers/
+# Fremd-Skills (leogallego/ai-skills-ansible), nicht mitversioniert: neu holen mit skills-lock.json
+.claude/skills/

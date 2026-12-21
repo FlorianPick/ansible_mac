@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "ansible-docs": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "ab9761e8106c08b03d6b9e0068a43a36760fae8cf4068cb0cc6715cf421a7095",
+      "skillPath": "ansible-docs/skills/ansible-docs/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-good-practices": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "ca456a54b37e8a74fb3f41819a7cee4e6283bb0f2af0228226b7a927833f51f1",
+      "skillPath": "ansible-good-practices/skills/ansible-good-practices/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-new-collection": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "d9a137287a329e8ac9f903f2e41431e8472f47d35f3710b423c989397d511651",
+      "skillPath": "ansible-new-collection/skills/ansible-new-collection/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-new-ee": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "88e6752f1562e05f3334471ca27d96fa4b55a83b0fe03376da3cf8136ce4239d",
+      "skillPath": "ansible-new-ee/skills/ansible-new-ee/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-new-molecule": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "b04ffe0097de62d2364203de9a947a0ba77206294cf5b748e6bc3795b47e57e4",
+      "skillPath": "ansible-new-molecule/skills/ansible-new-molecule/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-new-role": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "d953efecc89ca06858394d1ed11dc116fe55832cbd2212742bec0bb5fe6826ed",
+      "skillPath": "ansible-new-role/skills/ansible-new-role/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-pytest-migrate": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "ee015952a6bc57d059337d13ce5183922e233a854067db756cb1cb9fa342c5ea",
+      "skillPath": "ansible-pytest-migrate/skills/ansible-pytest-migrate/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    },
+    "ansible-zen": {
+      "commit": "91b05d8e1c2a1750dda2422ba65aaf44e9a92fb4",
+      "computedHash": "d52c03b3175325d31bf373066ea490c6ee1351bd804c9d218dec6b6b8eac6e11",
+      "skillPath": "ansible-zen/skills/ansible-zen/SKILL.md",
+      "source": "leogallego/ai-skills-ansible",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
