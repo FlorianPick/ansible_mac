@@ -6,3 +6,6 @@ chezmoi_update: true
 # Benutzerordner; leer = der des angemeldeten Benutzers (Tests setzen einen Testordner).
 # chezmoi legt darin Quelle (~/.local/share/chezmoi), Konfiguration und Zustand ab und schreibt die Dotfiles dorthin.
 chezmoi_home: ""
+# Ordner der chezmoi-Quelle (das geklonte Dotfiles-Repo); leer = ~/.local/share/chezmoi.
+# Ein führendes ~ steht für den Benutzerordner, z. B. "~/projekte/my_dotfiles" für eine einzige Arbeitskopie.
+chezmoi_source: ""

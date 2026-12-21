@@ -15,10 +15,10 @@
       bitte zuerst sie laufen lassen.
     quiet: true
 
-# Erster Lauf: Repo nach ~/.local/share/chezmoi klonen, noch nichts anwenden.
+# Erster Lauf: Repo nach chezmoi_source (Standard ~/.local/share/chezmoi) klonen, noch nichts anwenden.
 - name: Chezmoi | Clone the dotfiles repo
   ansible.builtin.command:
-    cmd: chezmoi init {{ chezmoi_repo | quote }}
+    cmd: chezmoi --source {{ __chezmoi_source | quote }} init {{ chezmoi_repo | quote }}
     creates: "{{ __chezmoi_source }}"
   environment: "{{ __chezmoi_env }}"
   register: __chezmoi_init
@@ -30,7 +30,7 @@
 
 # Im Check-Modus nicht holen: das würde die Quelle ändern.
 - name: Chezmoi | Pull new commits
-  ansible.builtin.command: chezmoi git pull -- --ff-only
+  ansible.builtin.command: chezmoi --source {{ __chezmoi_source | quote }} git pull -- --ff-only
   environment: "{{ __chezmoi_env }}"
   register: __chezmoi_pull
   changed_when: "'Already up to date' not in __chezmoi_pull.stdout"
@@ -39,7 +39,7 @@
 # Zwei Spalten je Datei: die erste zeigt, was sich seit dem letzten Schreiben durch chezmoi am Ziel geändert hat
 # (lokale Änderung), die zweite, was apply tun würde. Leer = alles aktuell.
 - name: Chezmoi | Read status
-  ansible.builtin.command: chezmoi status
+  ansible.builtin.command: chezmoi --source {{ __chezmoi_source | quote }} status
   environment: "{{ __chezmoi_env }}"
   register: __chezmoi_status
   changed_when: false
@@ -58,7 +58,7 @@
       {{ __chezmoi_status.stdout_lines | reject('match', '^ ') | map('regex_replace', '^..\s*', '~/') | list }}
 
 - name: Chezmoi | Apply dotfiles
-  ansible.builtin.command: chezmoi apply --no-tty
+  ansible.builtin.command: chezmoi --source {{ __chezmoi_source | quote }} apply --no-tty
   environment: "{{ __chezmoi_env }}"
   changed_when: true
   when: __chezmoi_status.stdout_lines | length > 0

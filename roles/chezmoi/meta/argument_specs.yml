@@ -15,3 +15,9 @@ argument_specs:
         type: str
         default: ""
         description: Benutzerordner; leer = der des angemeldeten Benutzers.
+      chezmoi_source:
+        type: str
+        default: ""
+        description: >-
+          Ordner der chezmoi-Quelle (geklontes Dotfiles-Repo); leer = `~/.local/share/chezmoi`.
+          Führendes `~` = Benutzerordner, z. B. `~/projekte/my_dotfiles`.

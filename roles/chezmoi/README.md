@@ -3,7 +3,11 @@
 Holt die **Dotfiles** mit [chezmoi](https://www.chezmoi.io) und wendet sie an (Tag `chezmoi`).
 
 - `chezmoi_repo` (z. B. `FlorianPick/my_dotfiles`): beim ersten Lauf `chezmoi init`, das klont nach
-  `~/.local/share/chezmoi`. Leer = die Rolle tut nichts.
+  `chezmoi_source`. Leer = die Rolle tut nichts.
+- `chezmoi_source` (Standard leer = `~/.local/share/chezmoi`): Ordner der chezmoi-Quelle. Alle chezmoi-Befehle der
+  Rolle bekommen ihn als `--source`. Ein führendes `~` steht für den Benutzerordner, z. B. `~/projekte/my_dotfiles`
+  für eine einzige Arbeitskopie. Damit auch `chezmoi` von Hand diesen Ordner nimmt, setzt das Dotfiles-Repo
+  `sourceDir` in seiner `.chezmoi.toml.tmpl`.
 - `chezmoi_update` (Standard `true`): bei späteren Läufen vorher `chezmoi git pull -- --ff-only`.
 - Liest `chezmoi status` und ruft `chezmoi apply` nur auf, wenn etwas abweicht. Weitere Läufe ändern nichts.
 - Im Check-Modus holt und schreibt sie nichts, sie meldet nur.

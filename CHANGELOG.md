@@ -2,6 +2,9 @@
 
 ## Unveröffentlicht
 
+- Rolle `chezmoi`: Neue Variable `chezmoi_source` für den Ordner der chezmoi-Quelle (Standard wie bisher
+  `~/.local/share/chezmoi`, führendes `~` = Benutzerordner). Alle chezmoi-Befehle der Rolle bekommen ihn als
+  `--source`. Damit kann das Dotfiles-Repo als einzige Arbeitskopie z. B. unter `~/projekte/my_dotfiles` liegen.
 - Rolle `system`: Alle Tasks mit sudo tragen den Tag `system_privileged`, jetzt auch Ordner und Download des
   Hintergrundbilds. `--skip-tags system_privileged` läuft damit ohne sudo durch.
 

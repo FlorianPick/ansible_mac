@@ -1,0 +1,62 @@
+---
+# chezmoi_source: die Quelle liegt in einem frei gewählten Ordner (z. B. ~/projekte/my_dotfiles), nicht unter
+# ~/.local/share/chezmoi. Zweiter Lauf: nichts geändert.
+- name: Verify the chezmoi role uses chezmoi_source as source directory
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/chezmoihome"
+    __test_repo: "{{ playbook_dir }}/../output/chezmoirepo"
+    __test_source: "{{ __test_home }}/projekte/my_dotfiles"
+  tasks:
+    - name: Set up test repo
+      ansible.builtin.import_tasks: setup.yml
+
+    - name: Include role (first run)
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars:
+        chezmoi_repo: "file://{{ __test_repo }}"
+        chezmoi_home: "{{ __test_home }}"
+        chezmoi_source: "~/projekte/my_dotfiles"
+
+    - name: Check the chosen source directory
+      ansible.builtin.stat:
+        path: "{{ __test_source }}/.git"
+      register: __test_source_git
+
+    - name: Check the default source directory
+      ansible.builtin.stat:
+        path: "{{ __test_home }}/.local/share/chezmoi"
+      register: __test_default_source
+
+    - name: Read the written dotfile
+      ansible.builtin.slurp:
+        path: "{{ __test_home }}/.testrc"
+      register: __test_file
+
+    - name: Assert repo lives in chezmoi_source only and dotfiles are applied
+      ansible.builtin.assert:
+        that:
+          - __test_source_git.stat.exists
+          - not __test_default_source.stat.exists
+          - (__test_file.content | b64decode) == "eins\n"
+
+    - name: Include role (second run)
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars:
+        chezmoi_repo: "file://{{ __test_repo }}"
+        chezmoi_home: "{{ __test_home }}"
+        chezmoi_source: "~/projekte/my_dotfiles"
+
+    - name: Read status after the second run
+      ansible.builtin.command: chezmoi status --source {{ __test_source | quote }}
+      environment:
+        HOME: "{{ __test_home }}"
+      register: __test_status
+      changed_when: false
+
+    - name: Assert nothing is left to apply
+      ansible.builtin.assert:
+        that: __test_status.stdout | length == 0
