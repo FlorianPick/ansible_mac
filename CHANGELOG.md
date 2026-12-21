@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Rolle `system`: Alle Tasks mit sudo tragen den Tag `system_privileged`, jetzt auch Ordner und Download des
+  Hintergrundbilds. `--skip-tags system_privileged` läuft damit ohne sudo durch.
+
 ## 0.5.0 (2026-12-19)
 
 - Neue Rolle `chezmoi`: holt die Dotfiles (`chezmoi_repo`, beim ersten Lauf `chezmoi init`, danach

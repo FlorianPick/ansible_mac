@@ -18,7 +18,7 @@ Variable mit Präfix `system_` (alle Variablen und Vorgaben: `defaults/main.yml`
 
 - **Idempotent:** Jede Einstellung wird nur geschrieben, wenn sie abweicht. Finder und Dock starten nur nach einer
   Änderung neu.
-- **sudo** brauchen nur Firewall und Energie (`pmset`); diese Tasks tragen den Tag `system_privileged`. Ohne
+- **sudo** brauchen nur Firewall, Energie (`pmset`) und das Ablegen des Hintergrundbilds; diese Tasks tragen den Tag `system_privileged`. Ohne
   sudo: `--skip-tags system_privileged`.
 - **Nur geprüft, nie geschaltet:** FileVault, Gatekeeper, automatische macOS-Updates und „Passwort sofort“ nach dem
   Ruhezustand. Ist etwas davon aus, erscheint eine Warnung mit der Abhilfe. Die Bildschirmsperre lässt sich nur mit

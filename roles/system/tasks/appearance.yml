@@ -41,7 +41,7 @@
   become: "{{ system_wallpaper_become | bool }}"
   register: __system_wallpaper_folder
   when: system_wallpaper_url | length > 0
-  tags: [system_wallpaper_download]
+  tags: [system_wallpaper_download, system_privileged]
 
 # Nur laden, wenn das Bild fehlt. get_url meldet im Check-Modus bei https sonst immer eine Änderung.
 - name: Appearance | Check for the wallpaper
@@ -62,4 +62,4 @@
     - system_wallpaper_url | length > 0
     - not __system_wallpaper_file.stat.exists
     - not (ansible_check_mode and __system_wallpaper_folder is changed)
-  tags: [system_wallpaper_download]
+  tags: [system_wallpaper_download, system_privileged]
