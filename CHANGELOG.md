@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.7.0 (2026-12-21)
 
 - Rolle `system`: setzt das Hintergrundbild jetzt selbst für alle Spaces und Bildschirme (`system_wallpaper_set`,
   Standard `true`, Tag `system_wallpaper_set`). Ein Skript schreibt dazu die Wallpaper-Einstellungen von macOS
