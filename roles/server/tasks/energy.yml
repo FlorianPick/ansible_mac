@@ -1,2 +1,30 @@
 ---
-[]
+# "pmset -g custom" statt "pmset -g": letzteres zeigt z. B. "sleep 0 (sleep prevented by Claude)".
+- name: Energy | Read power settings
+  ansible.builtin.command: pmset -g custom
+  register: __server_energy_raw
+  changed_when: false
+  check_mode: false
+
+# Der mini hat keinen Akku; gelesen wird nur der Abschnitt "AC Power:".
+- name: Energy | Determine current power settings
+  ansible.builtin.set_fact:
+    __server_energy_current: "{{ dict(__server_energy_ac | regex_findall('(?m)^\\s*(\\w+)\\s+(\\d+)')) }}"
+  vars:
+    __server_energy_ac: "{{ __server_energy_raw.stdout.split('AC Power:') | last }}"
+
+- name: Energy | Apply power settings
+  ansible.builtin.command:
+    argv: [pmset, "{{ item.flag }}", "{{ item.key }}", "{{ item.want }}"]
+  loop:
+    - {flag: -c, key: sleep, want: "0", enabled: "{{ server_sleep_never }}"}
+    - {flag: -a, key: womp, want: "1", enabled: "{{ server_wake_on_lan }}"}
+    - {flag: -a, key: autorestart, want: "1", enabled: "{{ server_restart_after_power_loss }}"}
+  loop_control:
+    label: "{{ item.flag }} {{ item.key }} {{ item.want }}"
+  become: true
+  changed_when: true
+  when:
+    - item.enabled | bool
+    - __server_energy_current[item.key] | default('') != item.want
+  tags: [server_privileged]

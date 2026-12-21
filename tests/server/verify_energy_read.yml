@@ -1,0 +1,19 @@
+---
+# Läuft mit --skip-tags server_privileged (Makefile): liest nur, ändert nichts.
+# "pmset -g" zeigt gerade "sleep 0 (sleep prevented by …)"; gelesen wird "pmset -g custom".
+- name: Verify the power settings are read
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include the energy tasks
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: energy.yml
+
+    - name: Assert sleep and Wake-on-LAN were read as numbers
+      ansible.builtin.assert:
+        that:
+          - __server_energy_current.sleep is defined
+          - __server_energy_current.sleep is match('^\d+$')
+          - __server_energy_current.womp is defined
+          - __server_energy_current.autorestart is defined
