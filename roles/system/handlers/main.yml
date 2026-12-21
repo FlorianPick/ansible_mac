@@ -13,3 +13,11 @@
   changed_when: true
   failed_when: __system_killall_dock.rc not in [0, 1]
   when: system_restart_apps | bool
+
+- name: Restart WallpaperAgent
+  ansible.builtin.command: killall WallpaperAgent
+  register: __system_killall_wallpaper
+  changed_when: true
+  # 1 = lief nicht; launchd startet ihn neu, er liest dann Index.plist
+  failed_when: __system_killall_wallpaper.rc not in [0, 1]
+  when: system_restart_apps | bool

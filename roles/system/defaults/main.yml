@@ -57,9 +57,12 @@ system_trackpad_tracking_speed: 2.25
 system_appearance_dark: true
 # Akzentfarbe: graphite, red, orange, yellow, green, blue, purple, pink; leer = nicht anfassen
 system_accent_color: ""
-# Hintergrundbild: URL (https:// oder file://); leer = nicht anfassen. Wird nur bereitgestellt,
-# auswählen in den Systemeinstellungen (siehe README)
+# Hintergrundbild: URL (https:// oder file://); leer = nicht anfassen
 system_wallpaper_url: ""
+# Bild als Hintergrund für alle Spaces und Bildschirme setzen (schreibt die Wallpaper-Einstellungen von macOS)
+system_wallpaper_set: true
+# Datei der Wallpaper-Einstellungen; leer = ~/Library/Application Support/com.apple.wallpaper/Store/Index.plist
+system_wallpaper_store: ""
 # Ordner, aus dem die Systemeinstellungen Bilder anbieten
 system_wallpaper_dir: /Library/Desktop Pictures
 # Dateiname dort; leer = Name aus der URL

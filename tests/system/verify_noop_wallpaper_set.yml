@@ -1,0 +1,24 @@
+---
+# Läuft mit --tags system_wallpaper_set (Makefile): das Bild steht schon drin, die Rolle ändert nichts (changed=0).
+- name: Verify the wallpaper is not written again
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_dir: "{{ playbook_dir | dirname }}/output/wallpaper set"
+    __test_store: "{{ playbook_dir | dirname }}/output/wallpaper-store/Index.plist"
+    __test_url: "file://{{ __test_dir | urlencode }}/Polarlicht.jpg"
+  tasks:
+    - name: Set up the test wallpaper store
+      ansible.builtin.import_tasks: wallpaper_store_setup.yml
+
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+      vars:
+        system_wallpaper_url: https://example.com/0257.jpg
+        system_wallpaper_dir: "{{ __test_dir }}"
+        system_wallpaper_name: Polarlicht.jpg
+        system_wallpaper_become: false
+        system_wallpaper_store: "{{ __test_store }}"
+        system_restart_apps: false
+      tags: [always]

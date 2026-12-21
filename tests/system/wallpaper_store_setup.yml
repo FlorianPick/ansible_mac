@@ -1,0 +1,28 @@
+---
+# Test-Kopie der Wallpaper-Einstellungen von macOS (Index.plist) mit einem gegebenen Bild für alle Spaces.
+# Zählt nicht als Änderung, damit der Noop-Test nur die Rolle misst.
+- name: Remove the test wallpaper store
+  ansible.builtin.file:
+    path: "{{ __test_store | dirname }}"
+    state: absent
+  changed_when: false
+  tags: [always]
+
+- name: Write the test wallpaper store
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - -c
+      - |
+        import pathlib, plistlib, sys
+        store, url = pathlib.Path(sys.argv[1]), sys.argv[2]
+        store.parent.mkdir(parents=True)
+        cfg = plistlib.dumps({"type": "imageFile", "url": {"relative": url}}, fmt=plistlib.FMT_BINARY)
+        choice = {"Configuration": cfg, "Files": [], "Provider": "com.apple.wallpaper.choice.image"}
+        entry = {"Linked": {"Content": {"Choices": [choice], "Shuffle": "$null"}}, "Type": "linked"}
+        data = {"AllSpacesAndDisplays": entry, "SystemDefault": entry, "Spaces": {}, "Displays": {}}
+        store.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
+      - "{{ __test_store }}"
+      - "{{ __test_url }}"
+  changed_when: false
+  tags: [always]

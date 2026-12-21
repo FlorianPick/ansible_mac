@@ -1,0 +1,19 @@
+---
+# Liest das Bild für alle Spaces aus der Test-Kopie (leer, wenn das Format unbekannt ist).
+- name: Read the image of the test wallpaper store
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - -c
+      - |
+        import plistlib, sys
+        try:
+            d = plistlib.load(open(sys.argv[1], "rb"))
+            c = d["AllSpacesAndDisplays"]["Linked"]["Content"]["Choices"][0]["Configuration"]
+            print(plistlib.loads(c)["url"]["relative"])
+        except Exception:
+            print("")
+      - "{{ __test_store }}"
+  register: __test_store_url
+  changed_when: false
+  tags: [always]

@@ -167,6 +167,14 @@ argument_specs:
         type: str
         default: ""
         description: "URL des Hintergrundbilds (https:// oder file://); leer = nicht anfassen."
+      system_wallpaper_set:
+        type: bool
+        default: true
+        description: "Bild für alle Spaces und Bildschirme als Hintergrund setzen (schreibt Index.plist von macOS)."
+      system_wallpaper_store:
+        type: str
+        default: ""
+        description: "Datei der Wallpaper-Einstellungen; leer = die im Benutzerordner (Tests setzen eine Kopie)."
       system_wallpaper_dir:
         type: str
         default: /Library/Desktop Pictures

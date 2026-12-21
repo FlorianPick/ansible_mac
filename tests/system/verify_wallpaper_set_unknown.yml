@@ -1,0 +1,45 @@
+---
+# Läuft mit --tags system_wallpaper_set (Makefile): Index.plist hat ein unbekanntes Format (z. B. nach einem
+# macOS-Update). Die Rolle warnt nur, bricht nicht ab und lässt die Datei unverändert.
+- name: Verify an unknown wallpaper store is left alone
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_store: "{{ playbook_dir | dirname }}/output/wallpaper-unknown/Index.plist"
+  tasks:
+    - name: Create the folder of the test store
+      ansible.builtin.file:
+        path: "{{ __test_store | dirname }}"
+        state: directory
+        mode: "0755"
+      tags: [always]
+
+    - name: Write a store in an unknown format
+      ansible.builtin.copy:
+        content: kein plist
+        dest: "{{ __test_store }}"
+        mode: "0644"
+      tags: [always]
+
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+      vars:
+        system_wallpaper_url: https://example.com/0257.jpg
+        system_wallpaper_dir: "{{ playbook_dir | dirname }}/output/wallpaper set"
+        system_wallpaper_name: Polarlicht.jpg
+        system_wallpaper_become: false
+        system_wallpaper_store: "{{ __test_store }}"
+        system_restart_apps: false
+      tags: [always]
+
+    - name: Read the store
+      ansible.builtin.slurp:
+        path: "{{ __test_store }}"
+      register: __test_content
+      tags: [always]
+
+    - name: Assert the store is unchanged
+      ansible.builtin.assert:
+        that: (__test_content.content | b64decode) == 'kein plist'
+      tags: [always]

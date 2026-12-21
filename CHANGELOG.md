@@ -1,5 +1,11 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Rolle `system`: setzt das Hintergrundbild jetzt selbst für alle Spaces und Bildschirme (`system_wallpaper_set`,
+  Standard `true`, Tag `system_wallpaper_set`). Ein Skript schreibt dazu die Wallpaper-Einstellungen von macOS
+  (`Index.plist`) und startet den `WallpaperAgent` neu. Bei unbekanntem Format nur eine Warnung.
+
 ## 0.6.1 (2026-12-21)
 
 - Rolle `chezmoi`: Liegt `chezmoi_source` nicht am Standardort und gibt es `~/.local/share/chezmoi` noch, bricht die

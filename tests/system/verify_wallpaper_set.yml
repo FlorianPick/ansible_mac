@@ -1,0 +1,33 @@
+---
+# Läuft mit --tags system_wallpaper_set (Makefile): ein anderes Bild steht drin, die Rolle trägt das neue für alle
+# Spaces und Bildschirme in eine Test-Kopie von Index.plist ein.
+- name: Verify the wallpaper is set for all spaces
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_dir: "{{ playbook_dir | dirname }}/output/wallpaper set"
+    __test_store: "{{ playbook_dir | dirname }}/output/wallpaper-store/Index.plist"
+    __test_url: file:///Users/test/Pictures/alt.jpg
+  tasks:
+    - name: Set up the test wallpaper store
+      ansible.builtin.import_tasks: wallpaper_store_setup.yml
+
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.system
+      vars:
+        system_wallpaper_url: https://example.com/0257.jpg
+        system_wallpaper_dir: "{{ __test_dir }}"
+        system_wallpaper_name: Polarlicht.jpg
+        system_wallpaper_become: false
+        system_wallpaper_store: "{{ __test_store }}"
+        system_restart_apps: false
+      tags: [always]
+
+    - name: Read the result
+      ansible.builtin.import_tasks: wallpaper_store_read.yml
+
+    - name: Assert the new image is set for all spaces (path with space encoded)
+      ansible.builtin.assert:
+        that: __test_store_url.stdout == 'file://' ~ (__test_dir | urlencode) ~ '/Polarlicht.jpg'
+      tags: [always]
