@@ -1,0 +1,20 @@
+---
+# Läuft mit --check und --skip-tags server_privileged (Makefile): ändert nichts, braucht kein sudo.
+- name: Verify the server role runs in check mode
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+      vars:
+        server_launch_agents_dir: "{{ playbook_dir }}/../output/server/LaunchAgents"
+        server_ssh_authorized_keys_file: "{{ playbook_dir }}/../output/server/ssh/authorized_keys"
+        server_ssh_authorized_keys: ["ssh-ed25519 AAAAeins air"]
+
+    - name: Assert current state was read
+      ansible.builtin.assert:
+        that:
+          - __server_energy_current.sleep is defined
+          - __server_ssh_on is boolean
+          - __server_screen_sharing_on is boolean

@@ -16,3 +16,68 @@
     create: true
     mode: "0600"
   loop: "{{ server_ssh_authorized_keys | default([], true) | select | unique | list }}"
+
+# SSH und Bildschirmfreigabe: lesen ohne sudo (launchctl print, rc 0 = Dienst geladen), einschalten mit sudo,
+# danach erneut lesen. Ist der Dienst weiter aus, warnen statt abbrechen (z. B. fehlender Festplattenvollzugriff).
+- name: Remote | Read whether SSH and screen sharing are on
+  ansible.builtin.command: launchctl print system/{{ item }}
+  loop: [com.openssh.sshd, com.apple.screensharing]
+  register: __server_remote_raw
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Remote | Determine remote services
+  ansible.builtin.set_fact:
+    __server_ssh_on: "{{ __server_remote_raw.results[0].rc == 0 }}"
+    __server_screen_sharing_on: "{{ __server_remote_raw.results[1].rc == 0 }}"
+
+- name: Remote | Switch on SSH
+  ansible.builtin.command: systemsetup -setremotelogin on
+  become: true
+  changed_when: true
+  failed_when: false
+  register: __server_ssh_switch
+  when:
+    - server_ssh | bool
+    - not __server_ssh_on
+  tags: [server_privileged]
+
+- name: Remote | Switch on screen sharing
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - launchctl enable system/com.apple.screensharing
+    - launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist
+  become: true
+  changed_when: true
+  failed_when: false
+  register: __server_screen_sharing_switch
+  when:
+    - server_screen_sharing | bool
+    - not __server_screen_sharing_on
+  tags: [server_privileged]
+
+- name: Remote | Read the remote services again
+  ansible.builtin.command: launchctl print system/{{ item }}
+  loop: [com.openssh.sshd, com.apple.screensharing]
+  register: __server_remote_after
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: (__server_ssh_switch | default({})) is changed or (__server_screen_sharing_switch | default({})) is changed
+
+- name: Remote | Warn if a service could not be switched on
+  ansible.builtin.debug:
+    msg: >-
+      Warnung: {{ item.name }} ließ sich nicht einschalten.
+      Systemeinstellungen → Allgemein → Teilen → {{ item.name }}.
+  loop:
+    - {name: Entfernte Anmeldung, wanted: "{{ server_ssh }}", index: 0}
+    - {name: Bildschirmfreigabe, wanted: "{{ server_screen_sharing }}", index: 1}
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - __server_remote_after is not skipped
+    - __server_remote_after.results is defined
+    - item.wanted | bool
+    - __server_remote_after.results[item.index].rc != 0
