@@ -35,11 +35,12 @@
 - name: Remote | Switch on SSH
   ansible.builtin.command: systemsetup -setremotelogin on
   become: true
-  changed_when: true
+  # Nur ein gelungener Befehl zählt als Änderung; sonst warnt der Task unten (zweiter Lauf bleibt changed=0).
+  changed_when: __server_ssh_switch.rc == 0
   failed_when: false
   register: __server_ssh_switch
   when:
-    - server_ssh | bool
+    - server_ssh is true
     - not __server_ssh_on
   tags: [server_privileged]
 
@@ -49,11 +50,11 @@
     - launchctl enable system/com.apple.screensharing
     - launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.screensharing.plist
   become: true
-  changed_when: true
+  changed_when: __server_screen_sharing_switch.rc == 0
   failed_when: false
   register: __server_screen_sharing_switch
   when:
-    - server_screen_sharing | bool
+    - server_screen_sharing is true
     - not __server_screen_sharing_on
   tags: [server_privileged]
 
@@ -64,7 +65,10 @@
   changed_when: false
   failed_when: false
   check_mode: false
-  when: (__server_ssh_switch | default({})) is changed or (__server_screen_sharing_switch | default({})) is changed
+  # Die Ergebnisse fehlen, wenn die sudo-Tasks per --skip-tags server_privileged ausgelassen wurden.
+  when: >-
+    (__server_ssh_switch | default({'skipped': true})) is not skipped
+    or (__server_screen_sharing_switch | default({'skipped': true})) is not skipped
 
 - name: Remote | Warn if a service could not be switched on
   ansible.builtin.debug:
@@ -79,5 +83,5 @@
   when:
     - __server_remote_after is not skipped
     - __server_remote_after.results is defined
-    - item.wanted | bool
+    - item.wanted is true
     - __server_remote_after.results[item.index].rc != 0

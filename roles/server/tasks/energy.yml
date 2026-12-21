@@ -25,6 +25,6 @@
   become: true
   changed_when: true
   when:
-    - item.enabled | bool
+    - item.enabled is true
     - __server_energy_current[item.key] | default('') != item.want
   tags: [server_privileged]

@@ -55,7 +55,7 @@ argument_specs:
       server_updates_install_macos:
         type: bool
         default: false
-        description: "macOS-Updates automatisch installieren."
+        description: "macOS-Updates selbst installieren; false setzt aktiv aus, null = nicht anfassen."
       server_updates_security:
         type: bool
         default: true

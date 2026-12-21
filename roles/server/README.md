@@ -5,7 +5,8 @@ Bildschirmfreigabe an, Updates prüfen und laden (macOS nicht selbst installiere
 automatische Anmeldung prüfen. Gedacht für den Mac mini (Gerätetyp `desktop` in mac_setup).
 
 Schalter: `true` = sicherstellen, `false` oder `null` = nicht anfassen. Die Rolle schaltet nie etwas ab, damit ein Lauf
-über SSH sich nicht selbst den Zugang nimmt. Was macOS per Befehl nicht zulässt, meldet sie als Warnung mit dem Weg von Hand.
+über SSH sich nicht selbst den Zugang nimmt und kein Schutz still verschwindet. **Ausnahme:**
+`server_updates_install_macos`: `false` stellt sicher, dass macOS nicht selbst installiert, `null` = nicht anfassen. Was macOS per Befehl nicht zulässt, meldet sie als Warnung mit dem Weg von Hand.
 
 ## Variablen
 

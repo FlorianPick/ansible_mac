@@ -1,0 +1,37 @@
+---
+# Läuft MIT den server_privileged-Tasks, aber ohne sudo (ansible_become: false überschreibt das Task-Schlüsselwort):
+# Das Einschalten der Bildschirmfreigabe schlägt dann sicher fehl. Erwartet: kein changed, sondern eine Warnung.
+# Updates im Check-Modus: false bei Suche, Laden und Sicherheit darf nichts schreiben wollen.
+- name: Verify failed switches and false values change nothing
+  hosts: localhost
+  gather_facts: false
+  vars:
+    ansible_become: false
+  tasks:
+    - name: Include the remote tasks with screen sharing wanted
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: remote.yml
+      vars:
+        server_ssh: null
+        server_screen_sharing: true
+        server_ssh_authorized_keys: []
+
+    - name: Include the update tasks in check mode with switches off
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: updates.yml
+        apply:
+          check_mode: true
+      vars:
+        server_updates_check: false
+        server_updates_download: false
+        server_updates_security: false
+        server_updates_install_macos: null
+        server_updates_report: false
+
+    - name: Assert nothing counted as changed and nothing was to be written
+      ansible.builtin.assert:
+        that:
+          - __server_screen_sharing_on or __server_screen_sharing_switch is not changed
+          - __server_updates_settings.results | rejectattr('skipped', 'defined') | list | length == 0

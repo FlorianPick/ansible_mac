@@ -1,6 +1,8 @@
 ---
 # Updates prüfen und laden, macOS nicht selbst installieren (Neustarts bestimmt Florian).
 # Sicherheitsdaten und Systemdateien (XProtect) installieren sich weiter von selbst.
+# Suche, Laden und Sicherheit: nur true wird geschrieben (false = nicht anfassen, nie abschalten).
+# Ausnahme macOS-Installation: false stellt sicher, dass macOS nicht selbst installiert; null = nicht anfassen.
 - name: Updates | Apply update settings
   community.general.osx_defaults:
     domain: /Library/Preferences/com.apple.SoftwareUpdate
@@ -8,15 +10,20 @@
     type: bool
     value: "{{ item.value }}"
   loop:
-    - {key: AutomaticCheckEnabled, value: "{{ server_updates_check }}"}
-    - {key: AutomaticDownload, value: "{{ server_updates_download }}"}
-    - {key: AutomaticallyInstallMacOSUpdates, value: "{{ server_updates_install_macos }}"}
-    - {key: CriticalUpdateInstall, value: "{{ server_updates_security }}"}
-    - {key: ConfigDataInstall, value: "{{ server_updates_security }}"}
+    - {key: AutomaticCheckEnabled, value: "{{ server_updates_check }}", write: "{{ server_updates_check is true }}"}
+    - {key: AutomaticDownload, value: "{{ server_updates_download }}", write: "{{ server_updates_download is true }}"}
+    - key: AutomaticallyInstallMacOSUpdates
+      value: "{{ server_updates_install_macos }}"
+      write: "{{ server_updates_install_macos is boolean }}"
+    - key: CriticalUpdateInstall
+      value: "{{ server_updates_security }}"
+      write: "{{ server_updates_security is true }}"
+    - {key: ConfigDataInstall, value: "{{ server_updates_security }}", write: "{{ server_updates_security is true }}"}
   loop_control:
     label: "{{ item.key }}"
   become: true
-  when: item.value is not none
+  register: __server_updates_settings
+  when: item.write | bool
   tags: [server_privileged]
 
 - name: Updates | List available updates
@@ -25,7 +32,7 @@
   changed_when: false
   failed_when: false
   check_mode: false
-  when: server_updates_report | bool
+  when: server_updates_report is true
 
 - name: Updates | Report available updates
   ansible.builtin.debug:
