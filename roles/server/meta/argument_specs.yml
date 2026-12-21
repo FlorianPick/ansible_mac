@@ -1,0 +1,66 @@
+---
+argument_specs:
+  main:
+    short_description: Mac als Server erreichbar halten (Energie, SSH, Bildschirmfreigabe, Updates, Apps beim Anmelden)
+    options:
+      server_sleep_never:
+        type: bool
+        default: true
+        description: "Nie schlafen (nur Netzbetrieb, `pmset -c sleep 0`); Bildschirme gehen weiter aus."
+      server_wake_on_lan:
+        type: bool
+        default: true
+        description: "Per Netzwerk aufwachen (`pmset -a womp 1`)."
+      server_restart_after_power_loss:
+        type: bool
+        default: true
+        description: "Nach einem Stromausfall von selbst starten (`pmset -a autorestart 1`)."
+      server_ssh:
+        type: bool
+        default: true
+        description: "Entfernte Anmeldung (SSH) einschalten."
+      server_screen_sharing:
+        type: bool
+        default: true
+        description: "Bildschirmfreigabe einschalten (ohne Entfernte Verwaltung)."
+      server_ssh_authorized_keys:
+        type: list
+        elements: str
+        default: []
+        description: "Öffentliche Schlüssel für `authorized_keys`; leere Einträge werden übersprungen."
+      server_ssh_authorized_keys_file:
+        type: str
+        default: "~/.ssh/authorized_keys"
+        description: "Pfad der Datei `authorized_keys`."
+      server_auto_login_user:
+        type: str
+        description: "Benutzer für die Prüfung der automatischen Anmeldung (nur Warnung); leer = nicht prüfen."
+      server_login_apps:
+        type: list
+        elements: str
+        default: [Claude]
+        description: "Apps aus /Applications, die beim Anmelden starten (LaunchAgent mit `open -a`)."
+      server_launch_agents_dir:
+        type: str
+        default: "~/Library/LaunchAgents"
+        description: "Ordner für die LaunchAgents der Apps."
+      server_updates_check:
+        type: bool
+        default: true
+        description: "Automatisch nach Updates suchen."
+      server_updates_download:
+        type: bool
+        default: true
+        description: "Updates automatisch laden."
+      server_updates_install_macos:
+        type: bool
+        default: false
+        description: "macOS-Updates automatisch installieren."
+      server_updates_security:
+        type: bool
+        default: true
+        description: "Sicherheitsdaten und Systemdateien (XProtect) automatisch installieren."
+      server_updates_report:
+        type: bool
+        default: true
+        description: "Hinweis ausgeben, wenn Updates bereitliegen (`softwareupdate --list`)."

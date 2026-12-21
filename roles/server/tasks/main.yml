@@ -1,0 +1,26 @@
+---
+- name: Paths | Expand configured paths
+  ansible.builtin.set_fact:
+    __server_authorized_keys_path: "{{ server_ssh_authorized_keys_file | expanduser }}"
+    __server_launch_agents_path: "{{ server_launch_agents_dir | expanduser }}"
+  tags: [always]
+
+- name: Energy
+  ansible.builtin.import_tasks: energy.yml
+  tags: [server_energy]
+
+- name: Remote
+  ansible.builtin.import_tasks: remote.yml
+  tags: [server_remote]
+
+- name: Login
+  ansible.builtin.import_tasks: login.yml
+  tags: [server_login]
+
+- name: Apps
+  ansible.builtin.import_tasks: apps.yml
+  tags: [server_apps]
+
+- name: Updates
+  ansible.builtin.import_tasks: updates.yml
+  tags: [server_updates]

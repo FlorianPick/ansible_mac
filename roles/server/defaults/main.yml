@@ -1,0 +1,29 @@
+---
+# Schalter: true = sicherstellen, false oder null = nicht anfassen. Die Rolle schaltet nie etwas ab.
+
+# Energie
+server_sleep_never: true
+server_wake_on_lan: true
+server_restart_after_power_loss: true
+
+# Erreichbarkeit
+server_ssh: true
+server_screen_sharing: true
+# Öffentliche Schlüssel, die sich per SSH anmelden dürfen (mac_setup: die der anderen Macs aus dem Inventar)
+server_ssh_authorized_keys: []
+server_ssh_authorized_keys_file: "~/.ssh/authorized_keys"
+
+# Anmeldung: nur prüfen, ob dieser Benutzer automatisch angemeldet wird (leer oder null = nicht prüfen)
+server_auto_login_user: "{{ lookup('ansible.builtin.env', 'USER') }}"
+
+# Apps, die beim Anmelden starten (Name unter /Applications, ohne .app)
+server_login_apps:
+  - Claude
+server_launch_agents_dir: "~/Library/LaunchAgents"
+
+# Updates: prüfen und laden, macOS nicht selbst installieren
+server_updates_check: true
+server_updates_download: true
+server_updates_install_macos: false
+server_updates_security: true
+server_updates_report: true

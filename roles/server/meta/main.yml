@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: server
+  author: Florian Pick
+  description: Hält einen Mac als Server erreichbar (Energie, SSH, Bildschirmfreigabe, Updates, Apps).
+  license: MIT
+  min_ansible_version: "2.19"
+  platforms:
+    - name: MacOSX
+      versions:
+        - all
+  galaxy_tags:
+    - macos
+    - server
+dependencies: []
