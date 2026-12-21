@@ -1,0 +1,30 @@
+---
+- name: Verify a missing automatic login is detected
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include the login tasks for a user that is not logged in automatically
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: login.yml
+      vars:
+        server_auto_login_user: niemand-xyz
+
+    - name: Assert the check failed
+      ansible.builtin.assert:
+        that: __server_auto_login_ok is sameas false
+
+- name: Verify the check is skipped without a user
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include the login tasks without a user
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: login.yml
+      vars:
+        server_auto_login_user: null
+
+    - name: Assert nothing was checked
+      ansible.builtin.assert:
+        that: __server_auto_login_ok is none

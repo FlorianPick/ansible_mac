@@ -1,0 +1,15 @@
+---
+# Läuft als Letztes der Server-Tests, mit --skip-tags server_privileged (Makefile): Nach verify_apps und
+# verify_authorized_keys ist nichts mehr zu ändern; das Makefile prüft changed=0.
+- name: Verify a second run of the server role changes nothing
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Include role with the same values as the tests before
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+      vars:
+        server_launch_agents_dir: "{{ playbook_dir }}/../output/server/LaunchAgents"
+        server_login_apps: [Claude, GibtEsNicht]
+        server_ssh_authorized_keys_file: "{{ playbook_dir }}/../output/server/ssh/authorized_keys"
+        server_ssh_authorized_keys: ["ssh-ed25519 AAAAeins air", "", "ssh-ed25519 AAAAeins air"]

@@ -1,2 +1,40 @@
 ---
-[]
+# Updates prüfen und laden, macOS nicht selbst installieren (Neustarts bestimmt Florian).
+# Sicherheitsdaten und Systemdateien (XProtect) installieren sich weiter von selbst.
+- name: Updates | Apply update settings
+  community.general.osx_defaults:
+    domain: /Library/Preferences/com.apple.SoftwareUpdate
+    key: "{{ item.key }}"
+    type: bool
+    value: "{{ item.value }}"
+  loop:
+    - {key: AutomaticCheckEnabled, value: "{{ server_updates_check }}"}
+    - {key: AutomaticDownload, value: "{{ server_updates_download }}"}
+    - {key: AutomaticallyInstallMacOSUpdates, value: "{{ server_updates_install_macos }}"}
+    - {key: CriticalUpdateInstall, value: "{{ server_updates_security }}"}
+    - {key: ConfigDataInstall, value: "{{ server_updates_security }}"}
+  loop_control:
+    label: "{{ item.key }}"
+  become: true
+  when: item.value is not none
+  tags: [server_privileged]
+
+- name: Updates | List available updates
+  ansible.builtin.command: softwareupdate --list
+  register: __server_updates_list
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: server_updates_report | bool
+
+- name: Updates | Report available updates
+  ansible.builtin.debug:
+    msg: >-
+      Hinweis: macOS-Updates liegen bereit: {{ __server_updates_names | join(', ') }}.
+      Installieren entscheidet Florian.
+  vars:
+    __server_updates_names: >-
+      {{ __server_updates_list.stdout | default('') | regex_findall('(?m)^\s*\* Label: (.+)$') }}
+  when:
+    - __server_updates_list is not skipped
+    - __server_updates_names | length > 0

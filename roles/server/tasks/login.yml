@@ -1,2 +1,24 @@
 ---
-[]
+# Automatische Anmeldung nur prüfen: Setzen braucht das Anmeldepasswort, das nie in Ansible landen soll.
+- name: Login | Read the user that is logged in automatically
+  ansible.builtin.command: defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser
+  register: __server_auto_login_raw
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: server_auto_login_user | default('', true) | length > 0
+
+- name: Login | Determine whether the automatic login is on
+  ansible.builtin.set_fact:
+    # null = nicht geprüft (kein Benutzer angegeben)
+    __server_auto_login_ok: >-
+      {{ none if __server_auto_login_raw is skipped
+         else (__server_auto_login_raw.rc == 0 and __server_auto_login_raw.stdout | trim == server_auto_login_user) }}
+
+- name: Login | Warn if the automatic login is off
+  ansible.builtin.debug:
+    msg: >-
+      Warnung: Automatische Anmeldung ist nicht für {{ server_auto_login_user }} an.
+      Systemeinstellungen → Benutzer:innen & Gruppen → Automatisch anmelden als {{ server_auto_login_user }}.
+  when:
+    - __server_auto_login_ok is sameas false
