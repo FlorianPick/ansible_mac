@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-21)
+
+- Neue Rolle `server` (Meilenstein 7, gedacht für den Mac mini): nie schlafen im Netzbetrieb, Wake-on-LAN, Neustart
+  nach Stromausfall, SSH und Bildschirmfreigabe an, öffentliche Schlüssel in `authorized_keys` (nur hinzufügen),
+  Updates prüfen und laden (macOS nicht selbst installieren, Sicherheitsdaten schon), Apps beim Anmelden starten
+  (LaunchAgent mit `open -a`, Standard `Claude`) und Prüfung der automatischen Anmeldung (nur Warnung). Die Rolle
+  schaltet nie etwas ab. Tasks mit sudo tragen den Tag `server_privileged`.
+
 ## 0.7.0 (2026-12-21)
 
 - Rolle `system`: setzt das Hintergrundbild jetzt selbst für alle Spaces und Bildschirme (`system_wallpaper_set`,

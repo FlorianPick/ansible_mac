@@ -5,6 +5,10 @@ Eingebunden wird sie vom Playbook-Repo [mac_setup](https://github.com/FlorianPic
 
 Stand: im Aufbau, siehe [PLAN.md](PLAN.md).
 
+## Rollen
+
+`packages`, `system`, `ssh`, `browser`, `chezmoi` und `server` (nur Mac mini); je Rolle ein README unter `roles/<rolle>/`.
+
 ## Installation
 
 ```bash
