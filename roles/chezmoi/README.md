@@ -8,6 +8,9 @@ Holt die **Dotfiles** mit [chezmoi](https://www.chezmoi.io) und wendet sie an (T
   Rolle bekommen ihn als `--source`. Ein führendes `~` steht für den Benutzerordner, z. B. `~/projekte/my_dotfiles`
   für eine einzige Arbeitskopie. Damit auch `chezmoi` von Hand diesen Ordner nimmt, setzt das Dotfiles-Repo
   `sourceDir` in seiner `.chezmoi.toml.tmpl`.
+  Gibt es `~/.local/share/chezmoi` noch, obwohl `chezmoi_source` woanders liegt, bricht die Rolle ab und nennt die
+  Schritte zum Umziehen. Ist das Repo von Hand geklont, erzeugt sie die Konfiguration aus der Vorlage (`chezmoi init`
+  ohne Repo).
 - `chezmoi_update` (Standard `true`): bei späteren Läufen vorher `chezmoi git pull -- --ff-only`.
 - Liest `chezmoi status` und ruft `chezmoi apply` nur auf, wenn etwas abweicht. Weitere Läufe ändern nichts.
 - Im Check-Modus holt und schreibt sie nichts, sie meldet nur.

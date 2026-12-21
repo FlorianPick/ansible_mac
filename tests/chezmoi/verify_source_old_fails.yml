@@ -1,0 +1,49 @@
+---
+# Ein Mac hat noch die alte Quelle ~/.local/share/chezmoi, chezmoi_source zeigt woandershin: Die Rolle bricht ab,
+# statt still einen zweiten Klon anzulegen (die alte Kopie kann ungepushte Änderungen haben).
+- name: Verify the chezmoi role stops when the old default source still exists
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir }}/../output/chezmoihome"
+    __test_repo: "{{ playbook_dir }}/../output/chezmoirepo"
+  tasks:
+    - name: Set up test repo
+      ansible.builtin.import_tasks: setup.yml
+
+    - name: Create the old default source
+      ansible.builtin.file:
+        path: "{{ __test_home }}/.local/share/chezmoi"
+        state: directory
+        mode: "0700"
+
+    - name: Run the role and catch the failure
+      block:
+        - name: Include role
+          ansible.builtin.include_role:
+            name: florianpick0.ansible_mac.chezmoi
+          vars:
+            chezmoi_repo: "file://{{ __test_repo }}"
+            chezmoi_home: "{{ __test_home }}"
+            chezmoi_source: "~/projekte/my_dotfiles"
+
+        - name: Mark that the role did not stop
+          ansible.builtin.set_fact:
+            __test_stopped: false
+      rescue:
+        - name: Remember the failure message
+          ansible.builtin.set_fact:
+            __test_stopped: true
+            __test_msg: "{{ ansible_failed_result.msg | default('') }}"
+
+    - name: Check whether a second clone was made
+      ansible.builtin.stat:
+        path: "{{ __test_home }}/projekte/my_dotfiles"
+      register: __test_second
+
+    - name: Assert the role stopped before cloning and named the old folder
+      ansible.builtin.assert:
+        that:
+          - __test_stopped
+          - "'.local/share/chezmoi' in __test_msg"
+          - not __test_second.stat.exists

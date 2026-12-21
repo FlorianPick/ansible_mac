@@ -1,0 +1,45 @@
+---
+# Das Dotfiles-Repo wurde vor dem Playbook von Hand nach chezmoi_source geklont: init entfällt, die Rolle muss die
+# chezmoi-Konfiguration trotzdem aus .chezmoi.toml.tmpl erzeugen, damit `chezmoi` von Hand denselben Ordner nimmt.
+- name: Verify the chezmoi config is generated for a hand-cloned source
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_home: "{{ playbook_dir | dirname }}/output/chezmoihome"
+    __test_repo: "{{ playbook_dir | dirname }}/output/chezmoirepo"
+    __test_source: "{{ __test_home }}/projekte/my_dotfiles"
+  tasks:
+    - name: Set up test repo
+      ansible.builtin.import_tasks: setup.yml
+
+    - name: Add a config template to the test repo  # noqa: command-instead-of-module
+      ansible.builtin.shell: >-
+        printf '%s\n' 'sourceDir = "{{ '{{' }} .chezmoi.homeDir {{ '}}' }}/projekte/my_dotfiles"'
+        > .chezmoi.toml.tmpl &&
+        git add . && git -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit -qm tmpl
+      args:
+        chdir: "{{ __test_repo }}"
+      changed_when: true
+
+    - name: Clone the test repo by hand  # noqa: command-instead-of-module
+      ansible.builtin.command: git clone -q {{ __test_repo | quote }} {{ __test_source | quote }}
+      changed_when: true
+
+    - name: Include role
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.chezmoi
+      vars:
+        chezmoi_repo: "file://{{ __test_repo }}"
+        chezmoi_home: "{{ __test_home }}"
+        chezmoi_source: "~/projekte/my_dotfiles"
+
+    - name: Ask chezmoi for its source without --source
+      ansible.builtin.command: chezmoi source-path
+      environment:
+        HOME: "{{ __test_home }}"
+      register: __test_source_path
+      changed_when: false
+
+    - name: Assert plain chezmoi uses the hand-cloned source
+      ansible.builtin.assert:
+        that: __test_source_path.stdout == __test_source

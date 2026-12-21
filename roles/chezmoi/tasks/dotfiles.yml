@@ -15,6 +15,25 @@
       bitte zuerst sie laufen lassen.
     quiet: true
 
+# Liegt chezmoi_source woanders, darf die alte Standardquelle nicht mehr da sein: sonst entstünde still ein zweiter
+# Klon, und ungepushte Änderungen in der alten Kopie gingen verloren.
+- name: Chezmoi | Check for the old default source
+  ansible.builtin.stat:
+    path: "{{ __chezmoi_default_source }}"
+  register: __chezmoi_old_source
+  when: __chezmoi_source != __chezmoi_default_source
+
+- name: Chezmoi | Stop if the old default source still exists
+  ansible.builtin.assert:
+    that: not __chezmoi_old_source.stat.exists
+    fail_msg: >-
+      {{ __chezmoi_default_source }} gibt es noch, die Quelle soll aber {{ __chezmoi_source }} sein.
+      Erst umziehen: in der alten Kopie alles committen und pushen, `chezmoi status` leer,
+      dann `chezmoi --source {{ __chezmoi_source | quote }} init` (klont, falls nötig, vorher von Hand)
+      und {{ __chezmoi_default_source }} in den Papierkorb legen.
+    quiet: true
+  when: __chezmoi_source != __chezmoi_default_source
+
 # Erster Lauf: Repo nach chezmoi_source (Standard ~/.local/share/chezmoi) klonen, noch nichts anwenden.
 - name: Chezmoi | Clone the dotfiles repo
   ansible.builtin.command:
@@ -22,6 +41,32 @@
     creates: "{{ __chezmoi_source }}"
   environment: "{{ __chezmoi_env }}"
   register: __chezmoi_init
+
+# Wurde das Repo von Hand geklont, fehlt die chezmoi-Konfiguration aus .chezmoi.toml.tmpl (z. B. sourceDir), und
+# `chezmoi` von Hand nähme einen anderen Ordner. Dann die Konfiguration neu erzeugen (init ohne Repo klont nicht).
+- name: Chezmoi | Check for a config template in the source
+  ansible.builtin.stat:
+    path: "{{ __chezmoi_source }}/.chezmoi.toml.tmpl"
+  register: __chezmoi_template
+  when: __chezmoi_init is not changed
+
+- name: Chezmoi | Read the source path of the chezmoi config
+  ansible.builtin.command: chezmoi source-path
+  environment: "{{ __chezmoi_env }}"
+  register: __chezmoi_config_source
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: __chezmoi_init is not changed and __chezmoi_template.stat.exists
+
+- name: Chezmoi | Generate the chezmoi config from the template
+  ansible.builtin.command: chezmoi --source {{ __chezmoi_source | quote }} init
+  environment: "{{ __chezmoi_env }}"
+  changed_when: true
+  when:
+    - __chezmoi_init is not changed
+    - __chezmoi_template.stat.exists
+    - __chezmoi_config_source.stdout | default('') | trim != __chezmoi_source
 
 # Im Check-Modus auf einem frischen Mac gibt es noch keine Quelle: dann nur melden.
 - name: Chezmoi | Skip the rest in check mode until the repo is cloned

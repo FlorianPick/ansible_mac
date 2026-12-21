@@ -1,5 +1,14 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Rolle `chezmoi`: Liegt `chezmoi_source` nicht am Standardort und gibt es `~/.local/share/chezmoi` noch, bricht die
+  Rolle mit den Schritten zum Umziehen ab, statt still einen zweiten Klon anzulegen.
+- Rolle `chezmoi`: Wurde das Dotfiles-Repo von Hand geklont, erzeugt die Rolle die chezmoi-Konfiguration aus
+  `.chezmoi.toml.tmpl` (`chezmoi init` ohne Repo), sobald `chezmoi source-path` nicht auf `chezmoi_source` zeigt.
+- Tests: Der Test zum Hintergrundbild räumt vorher auf und läuft ohne `--skip-tags system_privileged`; bisher
+  bestätigte er nur eine Datei aus einem früheren Lauf.
+
 ## 0.6.0 (2026-12-21)
 
 - Rolle `chezmoi`: Neue Variable `chezmoi_source` für den Ordner der chezmoi-Quelle (Standard wie bisher

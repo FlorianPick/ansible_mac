@@ -9,7 +9,7 @@ test:
 	@set -e; for f in tests/*/verify_*.yml; do \
 	  echo "==> $$f"; \
 	  opt=""; case "$$f" in *checkmode*) opt="--check";; esac; \
-	  case "$$f" in tests/system/*) opt="$$opt --skip-tags system_privileged";; esac; \
+	  case "$$f" in tests/system/*wallpaper*) ;; tests/system/*) opt="$$opt --skip-tags system_privileged";; esac; \
 	  case "$$f" in tests/ssh/*) opt="$$opt --skip-tags ssh_launchd_session,ssh_github";; esac; \
 	  case "$$f" in *reset*) opt="$$opt --tags system_finder_reset";; esac; \
 	  case "$$f" in *wallpaper*) opt="$$opt --tags system_wallpaper_download";; esac; \
