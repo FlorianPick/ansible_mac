@@ -5,6 +5,7 @@
   vars:
     __test_dir: "{{ playbook_dir }}/../output/server/ssh"
     __test_new_dir: "{{ playbook_dir }}/../output/server/ssh-neu"
+    __test_expected: ['ssh-ed25519 AAAAvorhanden alt', 'ssh-ed25519 AAAAeins air']
   tasks:
     - name: Start from a known file and no second folder
       ansible.builtin.file:
@@ -57,7 +58,7 @@
     - name: Assert both keys once, no empty line, private modes
       ansible.builtin.assert:
         that:
-          - (__test_file.content | b64decode).splitlines() == ['ssh-ed25519 AAAAvorhanden alt', 'ssh-ed25519 AAAAeins air']
+          - (__test_file.content | b64decode).splitlines() == __test_expected
           - __test_modes.results[0].stat.mode == '0600'
           - __test_modes.results[1].stat.mode == '0700'
           - __test_modes.results[2].stat.mode == '0600'
