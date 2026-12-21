@@ -1,0 +1,63 @@
+---
+- name: Verify keys are added to authorized_keys, existing lines kept
+  hosts: localhost
+  gather_facts: false
+  vars:
+    __test_dir: "{{ playbook_dir }}/../output/server/ssh"
+    __test_new_dir: "{{ playbook_dir }}/../output/server/ssh-neu"
+  tasks:
+    - name: Start from a known file and no second folder
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: ["{{ __test_dir }}", "{{ __test_new_dir }}"]
+
+    - name: Create the folder
+      ansible.builtin.file:
+        path: "{{ __test_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write an existing key
+      ansible.builtin.copy:
+        dest: "{{ __test_dir }}/authorized_keys"
+        content: "ssh-ed25519 AAAAvorhanden alt\n"
+        mode: "0644"
+
+    - name: Include the remote tasks with keys, an empty entry and a duplicate
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: remote.yml
+      vars:
+        server_ssh_authorized_keys_file: "{{ __test_dir }}/authorized_keys"
+        server_ssh_authorized_keys: ["ssh-ed25519 AAAAeins air", "", "ssh-ed25519 AAAAeins air"]
+
+    - name: Include the remote tasks for a folder that does not exist
+      ansible.builtin.include_role:
+        name: florianpick0.ansible_mac.server
+        tasks_from: remote.yml
+      vars:
+        server_ssh_authorized_keys_file: "{{ __test_new_dir }}/authorized_keys"
+        server_ssh_authorized_keys: ["ssh-ed25519 AAAAeins air"]
+
+    - name: Read the file
+      ansible.builtin.slurp:
+        src: "{{ __test_dir }}/authorized_keys"
+      register: __test_file
+
+    - name: Read modes
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ __test_dir }}/authorized_keys"
+        - "{{ __test_new_dir }}"
+        - "{{ __test_new_dir }}/authorized_keys"
+      register: __test_modes
+
+    - name: Assert both keys once, no empty line, private modes
+      ansible.builtin.assert:
+        that:
+          - (__test_file.content | b64decode).splitlines() == ['ssh-ed25519 AAAAvorhanden alt', 'ssh-ed25519 AAAAeins air']
+          - __test_modes.results[0].stat.mode == '0600'
+          - __test_modes.results[1].stat.mode == '0700'
+          - __test_modes.results[2].stat.mode == '0600'

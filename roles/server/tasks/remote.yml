@@ -1,2 +1,18 @@
 ---
-[]
+# Öffentliche Schlüssel der anderen Macs: nur hinzufügen, nie entfernen (vorhandene Zeilen bleiben).
+- name: Remote | Create the folder of authorized_keys
+  ansible.builtin.file:
+    path: "{{ server_ssh_authorized_keys_file | expanduser | dirname }}"
+    state: directory
+    mode: "0700"
+  when: __server_ssh_keys | length > 0
+  vars:
+    __server_ssh_keys: "{{ server_ssh_authorized_keys | default([], true) | select | unique | list }}"
+
+- name: Remote | Add public keys to authorized_keys
+  ansible.builtin.lineinfile:
+    path: "{{ server_ssh_authorized_keys_file | expanduser }}"
+    line: "{{ item }}"
+    create: true
+    mode: "0600"
+  loop: "{{ server_ssh_authorized_keys | default([], true) | select | unique | list }}"
